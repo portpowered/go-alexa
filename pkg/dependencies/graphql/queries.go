@@ -170,8 +170,11 @@ func (a *genqlientClientAdapter) MakeRequest(ctx context.Context, req *genqlient
 		return graphQLRequestFailure(0, "authentication", &alexaapimodels.TokenError{Message: "failed to get token", Err: graphQLTransportCause(err)})
 	}
 
+	compactRequest := *req
+	compactRequest.Query = compactQuery(req.Query)
+
 	// Marshal request
-	bodyBytes, err := json.Marshal(req)
+	bodyBytes, err := json.Marshal(&compactRequest)
 	if err != nil {
 		return graphQLRequestFailure(0, "request_encode", &alexaapimodels.BadRequestError{Message: "failed to marshal request"})
 	}
