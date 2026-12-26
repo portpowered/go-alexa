@@ -52,6 +52,41 @@ func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alex
 	return response
 }
 
+// convertLockResponse converts a SetLockFeature answer. A lock has no response payload.
+func convertLockResponse(gqlResp *SetLockFeatureResponse) *alexaapimodels.FeatureControlResponse {
+	setEndpointFeatures := gqlResp.GetSetEndpointFeatures()
+	response := &alexaapimodels.FeatureControlResponse{
+		FeatureControlResponses: make([]alexaapimodels.FeatureControlResponseItem, 0),
+		Errors:                  make([]alexaapimodels.FeatureControlError, 0),
+	}
+
+	for _, resp := range setEndpointFeatures.GetFeatureControlResponses() {
+		response.FeatureControlResponses = append(response.FeatureControlResponses, alexaapimodels.FeatureControlResponseItem{
+			EndpointID:           resp.GetEndpointId(),
+			FeatureName:          string(resp.GetFeatureName()),
+			Instance:             resp.GetInstance(),
+			FeatureOperationName: string(resp.GetFeatureOperationName()),
+			Payload:              resp.GetPayload(),
+			Code:                 resp.GetCode(),
+			ResponsePayload:      nil,
+		})
+	}
+
+	for _, err := range setEndpointFeatures.GetErrors() {
+		response.Errors = append(response.Errors, alexaapimodels.FeatureControlError{
+			EndpointID:           err.GetEndpointId(),
+			FeatureName:          string(err.GetFeatureName()),
+			Instance:             err.GetInstance(),
+			FeatureOperationName: string(err.GetFeatureOperationName()),
+			Payload:              err.GetPayload(),
+			Code:                 err.GetCode(),
+			Message:              err.GetMessage(),
+		})
+	}
+
+	return response
+}
+
 // convertResponsePayload gives a camera's answer a public type. Other payloads
 // keep their generated type. An answer without an SDP counts as none.
 func convertResponsePayload(payload featureResponsePayload) interface{} {

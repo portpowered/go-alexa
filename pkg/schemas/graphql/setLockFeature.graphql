@@ -1,0 +1,29 @@
+# The lock variant of SetEndpointFeatures. It leaves entityId, instance and payload out of the request.
+# @genqlient(for: "FeatureControlRequest.entityId", omitempty: true)
+# @genqlient(for: "FeatureControlRequest.instance", omitempty: true)
+# @genqlient(for: "FeatureControlRequest.payload", omitempty: true)
+# @genqlient(for: "SetEndpointFeaturesInput.featureControlRequests", typename: "LockFeatureControlRequest")
+mutation SetLockFeature(
+	# @genqlient(typename: "SetLockFeatureInput")
+	$input: SetEndpointFeaturesInput!
+) {
+	setEndpointFeatures(setEndpointFeaturesInput: $input) {
+		featureControlResponses {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+		}
+		errors {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+			message
+		}
+	}
+}

@@ -1501,6 +1501,57 @@ func SetEndpointFeatures(
 	return data_, err_
 }
 
+// The mutation executed by SetLockFeature.
+const SetLockFeature_Operation = `
+mutation SetLockFeature ($input: SetEndpointFeaturesInput!) {
+	setEndpointFeatures(setEndpointFeaturesInput: $input) {
+		featureControlResponses {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+		}
+		errors {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+			message
+		}
+	}
+}
+`
+
+// The lock variant of SetEndpointFeatures. It leaves entityId, instance and payload out of the request.
+func SetLockFeature(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input SetLockFeatureInput,
+) (data_ *SetLockFeatureResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SetLockFeature",
+		Query:  SetLockFeature_Operation,
+		Variables: &__SetLockFeatureInput{
+			Input: input,
+		},
+	}
+
+	data_ = &SetLockFeatureResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The mutation executed by Subscribe.
 const Subscribe_Operation = `
 mutation Subscribe ($input: SubscribeConfiguration!) {

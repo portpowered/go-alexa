@@ -46,6 +46,11 @@ func graphqlReplayOperations(ctx context.Context) []graphqlReplayOperation {
 
 			return err
 		}},
+		{"SetLockFeature", `{"data":{"setEndpointFeatures":{"featureControlResponses":[],"errors":[]}}}`, func(c *Client) error {
+			_, err := c.setLockFeature(ctx, "synthetic-endpoint", FeatureOperationNameLock)
+
+			return err
+		}},
 		{"RequestEndpointQualityOfService", `{"data":{"requestEndpointQualityOfService":{"durationInSeconds":45,"errors":[]}}}`, func(c *Client) error {
 			_, err := c.RequestEndpointQualityOfService(ctx, EndpointQualityOfServiceInput{Endpoints: []string{"synthetic-endpoint"}, Configuration: testQualityOfServiceConfiguration(45)})
 

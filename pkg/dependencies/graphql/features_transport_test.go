@@ -4,6 +4,7 @@ package graphql
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"reflect"
 	"testing"
@@ -27,7 +28,7 @@ func featureControlTestCases(base alexamodels.BaseFeatureRequest) []featureContr
 	cases = append(cases, speakerFeatureCases(base)...)
 	cases = append(cases, brightnessFeatureCases(base)...)
 	cases = append(cases, colorAndTemperatureFeatureCases(base)...)
-	cases = append(cases, lockAndModeFeatureCases(base)...)
+	cases = append(cases, modeFeatureCases(base)...)
 	cases = append(cases, rangeAndToggleFeatureCases(base)...)
 	cases = append(cases, percentageFeatureCases(base)...)
 	cases = append(cases, powerLevelFeatureCases(base)...)
@@ -204,36 +205,8 @@ func colorAndTemperatureFeatureCases(base alexamodels.BaseFeatureRequest) []feat
 	}
 }
 
-func lockAndModeFeatureCases(base alexamodels.BaseFeatureRequest) []featureControlTestCase {
+func modeFeatureCases(base alexamodels.BaseFeatureRequest) []featureControlTestCase {
 	return []featureControlTestCase{
-		{
-			name:      "locked",
-			feature:   string(FeatureNameLock),
-			operation: string(FeatureOperationNameLock),
-			payload:   nil,
-			call: func(client *Client) error {
-				_, err := client.ControlLockFeature(
-					context.Background(),
-					&alexamodels.LockControlRequest{BaseFeatureRequest: base, State: "LOCKED"},
-				)
-
-				return err
-			},
-		},
-		{
-			name:      "unlocked",
-			feature:   string(FeatureNameLock),
-			operation: string(FeatureOperationNameUnlock),
-			payload:   nil,
-			call: func(client *Client) error {
-				_, err := client.ControlLockFeature(
-					context.Background(),
-					&alexamodels.LockControlRequest{BaseFeatureRequest: base, State: "UNLOCKED"},
-				)
-
-				return err
-			},
-		},
 		{
 			name:      "mode set",
 			feature:   string(FeatureNameMode),
@@ -794,4 +767,86 @@ func sameJSONValue(t *testing.T, actual, expected any) bool {
 	}
 
 	return reflect.DeepEqual(normalizedActual, normalizedExpected)
+}
+
+func TestControlLockFeatureSendsOnlyEndpointAndOperation(t *testing.T) {
+	t.Parallel()
+
+	for state, operation := range map[string]FeatureOperationName{
+		"LOCKED":   FeatureOperationNameLock,
+		"UNLOCKED": FeatureOperationNameUnlock,
+	} {
+		t.Run(state, func(t *testing.T) {
+			t.Parallel()
+
+			client := NewClient(
+				WithBaseURL("https://alexa.synthetic.test"),
+				WithBearerToken("synthetic-control-token"),
+				WithHTTPClient(&http.Client{Transport: graphqlRoundTripper(func(request *http.Request) (*http.Response, error) {
+					var envelope struct {
+						Variables map[string]any `json:"variables"`
+					}
+
+					err := json.NewDecoder(request.Body).Decode(&envelope)
+					if err != nil {
+						t.Fatalf("decode lock request: %v", err)
+					}
+
+					want := map[string]any{"input": map[string]any{"featureControlRequests": []any{map[string]any{
+						"endpointId": syntheticEndpointID, "featureName": "lock", "featureOperationName": string(operation),
+					}}}}
+					if !reflect.DeepEqual(envelope.Variables, want) {
+						t.Errorf("a lock request must send only endpoint, feature and operation: got %#v want %#v", envelope.Variables, want)
+					}
+
+					return graphqlSyntheticResponse(request, http.StatusOK, `{"data":{"setEndpointFeatures":{`+
+						`"featureControlResponses":[{"endpointId":"synthetic-endpoint","featureName":"lock",`+
+						`"featureOperationName":"lock","code":"SUCCESS"}],"errors":[{"endpointId":"synthetic-endpoint","featureName":"lock",`+
+						`"featureOperationName":"lock","code":"BAD_REQUEST","message":"synthetic reason"}]}}}`), nil
+				})}),
+			)
+
+			response, err := client.ControlLockFeature(context.Background(), &alexamodels.LockControlRequest{
+				BaseFeatureRequest: alexamodels.BaseFeatureRequest{
+					EndpointID: syntheticEndpointID, EntityID: "synthetic-entity", Instance: "synthetic-instance",
+				},
+				State: state,
+			})
+			if err != nil {
+				t.Fatalf("control lock: %v", err)
+			}
+
+			if len(response.Errors) != 1 || response.Errors[0].Code != "BAD_REQUEST" || response.Errors[0].Message != "synthetic reason" {
+				t.Errorf("Alexa's rejection was lost: %#v", response.Errors)
+			}
+
+			if len(response.FeatureControlResponses) != 1 || response.FeatureControlResponses[0].Code != "SUCCESS" {
+				t.Errorf("Alexa's answer was lost: %#v", response.FeatureControlResponses)
+			}
+		})
+	}
+}
+
+func TestControlLockFeatureRejectsUnknownStates(t *testing.T) {
+	t.Parallel()
+
+	client := NewClient(WithHTTPClient(&http.Client{
+		Transport: graphqlRoundTripper(func(*http.Request) (*http.Response, error) {
+			t.Error("an unknown lock state must not reach Alexa")
+
+			return nil, http.ErrAbortHandler
+		}),
+	}))
+
+	for _, state := range []string{"", "locked", "JAMMED"} {
+		_, err := client.ControlLockFeature(context.Background(), &alexamodels.LockControlRequest{
+			BaseFeatureRequest: alexamodels.BaseFeatureRequest{EndpointID: syntheticEndpointID, EntityID: "", Instance: ""},
+			State:              state,
+		})
+
+		var invalid *alexaapimodels.BadRequestError
+		if !errors.As(err, &invalid) {
+			t.Errorf("state %q: got %v, want a bad request error", state, err)
+		}
+	}
 }

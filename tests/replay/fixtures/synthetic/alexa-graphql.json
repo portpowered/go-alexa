@@ -156,6 +156,37 @@
   },
   {
     "source": "synthetic",
+    "operation": "SetLockFeature",
+    "request": {
+      "method": "POST",
+      "origin": "https://graphql.synthetic.test",
+      "escaped_path": "/nexus/v1/graphql",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer synthetic-graphql-token"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"operationName\":\"SetLockFeature\",\"query\":\"mutation SetLockFeature ($input: SetEndpointFeaturesInput!) { setEndpointFeatures(setEndpointFeaturesInput: $input) { featureControlResponses { endpointId featureName instance featureOperationName payload code } errors { endpointId featureName instance featureOperationName payload code message } } }\",\"variables\":{\"input\":{\"featureControlRequests\":[{\"endpointId\":\"synthetic-endpoint\",\"featureName\":\"lock\",\"featureOperationName\":\"lock\"}]}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"data\":{\"setEndpointFeatures\":{\"featureControlResponses\":[],\"errors\":[]}}}"
+    }
+  },
+  {
+    "source": "synthetic",
     "operation": "RequestEndpointQualityOfService",
     "request": {
       "method": "POST",

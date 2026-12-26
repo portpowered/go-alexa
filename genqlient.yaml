@@ -8,6 +8,7 @@ operations:
   - pkg/schemas/graphql/listEndpointsWithoutStates.graphql
   - pkg/schemas/graphql/getEndpoint.graphql
   - pkg/schemas/graphql/setEndpointFeatures.graphql
+  - pkg/schemas/graphql/setLockFeature.graphql
   - pkg/schemas/graphql/requestEndpointQualityOfService.graphql
   - pkg/schemas/graphql/subscribe.graphql
 

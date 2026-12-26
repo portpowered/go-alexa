@@ -132,6 +132,27 @@ func (c *Client) SetEndpointFeatures(ctx context.Context, input SetEndpointFeatu
 	return SetEndpointFeatures(ctx, genqlientClient, input)
 }
 
+// setLockFeature locks or unlocks an endpoint. Its request leaves out the entity ID, instance
+// and payload.
+func (c *Client) setLockFeature(ctx context.Context, endpointID string, operation FeatureOperationName) (*SetLockFeatureResponse, error) {
+	genqlientClient := &genqlientClientAdapter{
+		baseURL:    c.baseURL,
+		httpClient: c.httpClient,
+		getToken:   c.getToken,
+	}
+
+	return SetLockFeature(ctx, genqlientClient, SetLockFeatureInput{
+		FeatureControlRequests: []LockFeatureControlRequest{{
+			EntityId:             "",
+			EndpointId:           endpointID,
+			FeatureName:          FeatureNameLock,
+			Instance:             "",
+			FeatureOperationName: operation,
+			Payload:              nil,
+		}},
+	})
+}
+
 // RequestEndpointQualityOfService executes a GraphQL mutation to request endpoint quality of service using genqlient.
 func (c *Client) RequestEndpointQualityOfService(ctx context.Context, input EndpointQualityOfServiceInput) (*RequestEndpointQualityOfServiceResponse, error) {
 	// Create a genqlient client adapter
