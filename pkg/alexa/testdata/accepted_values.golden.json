@@ -331,6 +331,57 @@
       }
     }
   ],
+  "synthetic-panel-legacy-feature": [
+    {
+      "name": "securityPanel",
+      "config": {
+        "securityPanel": {
+          "supportedArmStates": [
+            "ARMED_STAY"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "armState"
+        }
+      ],
+      "operations": [
+        {
+          "name": "Arm"
+        },
+        {
+          "name": "Disarm",
+          "verificationRequired": true
+        }
+      ]
+    }
+  ],
+  "synthetic-panel-legacy-unconfirmed": [
+    {
+      "name": "securityPanel",
+      "config": {
+        "securityPanel": {
+          "supportedArmStates": [
+            "ARMED_STAY"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "armState"
+        }
+      ],
+      "operations": [
+        {
+          "name": "Arm"
+        },
+        {
+          "name": "Disarm"
+        }
+      ]
+    }
+  ],
   "synthetic-partly-unreadable": [
     {
       "name": "mode",
@@ -379,6 +430,20 @@
             "value": "B"
           }
         ]
+      }
+    },
+    {
+      "name": "mode",
+      "instance": "Partial.Ordered",
+      "config": {
+        "mode": {
+          "ordered": true,
+          "options": [
+            {
+              "value": "Low"
+            }
+          ]
+        }
       }
     },
     {
@@ -503,7 +568,16 @@
             "minimumValue": 0,
             "maximumValue": 100,
             "precision": 5
-          }
+          },
+          "presets": [
+            {
+              "rangeValue": 25,
+              "friendlyName": {
+                "value": "Low",
+                "type": "PLAIN"
+              }
+            }
+          ]
         }
       }
     },

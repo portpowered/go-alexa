@@ -461,8 +461,6 @@ func (c *Session) mergeEndpointWithoutStates(
 	legacyCapabilityInterfaces := extractLegacyCapabilityInterfaces(gqlEndpoint.LegacyAppliance.Capabilities)
 	supportedFeatures := c.determineSupportedFeatures(graphqlFeatures, legacyCapabilityInterfaces, unified.DeviceFamily)
 
-	legacyCapabilities := indexLegacyCapabilities(gqlEndpoint.LegacyAppliance.Capabilities)
-
 	// Create features map from GraphQL for operations/instance info
 	graphqlFeaturesMap := make(map[string]alexaapimodels.Feature)
 
@@ -488,13 +486,12 @@ func (c *Session) mergeEndpointWithoutStates(
 
 		feature.Operations = operations
 
-		legacyCapabilities.enrich(&feature)
-
 		graphqlFeaturesMap[featureIdentity(feature)] = feature
 	}
 
 	// Merge supported features with GraphQL feature metadata (operations, instance)
 	unified.Features = mergeSupportedAndGraphQLFeatures(supportedFeatures, graphqlFeaturesMap)
+	indexLegacyCapabilities(gqlEndpoint.LegacyAppliance.Capabilities).enrichAll(unified.Features)
 
 	return unified
 }

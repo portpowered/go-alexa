@@ -42,7 +42,9 @@ func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 
 		// An instance can be described twice. A bare entry must not replace a full one.
 		_, repeated := index[identity]
-		if repeated && payload.AdditionalProperties["configuration"] == nil {
+		configuration, _ := payload.AdditionalProperties["configuration"].(map[string]interface{})
+
+		if repeated && len(configuration) == 0 {
 			continue
 		}
 
@@ -50,6 +52,12 @@ func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 	}
 
 	return index
+}
+
+func (c legacyCapabilities) enrichAll(features []alexaapimodels.Feature) {
+	for i := range features {
+		c.enrich(&features[i])
+	}
 }
 
 // enrich adds what the legacy description knows about a feature and the feature
@@ -83,6 +91,8 @@ func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
 	}
 
 	feature.Semantics = legacySemantics(payload.AdditionalProperties["semantics"])
+	// Default operations are shared between endpoints, so mark a copy.
+	feature.Operations = slices.Clone(feature.Operations)
 	markVerifications(feature.Operations, payload.AdditionalProperties["verificationsRequired"])
 }
 
@@ -129,6 +139,7 @@ func enrichModes(config *alexaapimodels.FeatureConfig, configuration interface{}
 
 		if config.Mode != nil {
 			mode.FriendlyName = config.Mode.FriendlyName
+			mode.Ordered = ordered || config.Mode.Ordered
 		}
 
 		config.Mode = mode
