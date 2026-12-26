@@ -45,6 +45,24 @@ types:
     evidence:
       - "pkg/alexa/client_control.go#controlAction"
   - file: pkg/alexaapimodels/controls.go
+    name: ControlRTCSessionOfferPayload
+    classification: client-input
+    reason: "ControlRTCSessionOfferPayload: session identity and SDP offer consumed by the initiate-session operation."
+    evidence:
+      - "pkg/alexa/client_control.go#controlRTCSession"
+  - file: pkg/alexaapimodels/controls.go
+    name: ControlRTCSessionDisconnectPayload
+    classification: client-input
+    reason: "ControlRTCSessionDisconnectPayload: session identity consumed by the disconnect-session operation."
+    evidence:
+      - "pkg/alexa/client_control.go#controlRTCSession"
+  - file: pkg/alexaapimodels/controls.go
+    name: RTCSessionAnswer
+    classification: semantic
+    reason: "RTCSessionAnswer: camera answer projected from the generated feature response payload."
+    evidence:
+      - "pkg/dependencies/graphql/response_converter.go#convertResponsePayload"
+  - file: pkg/alexaapimodels/controls.go
     name: ControlAnnouncementPayload
     classification: client-input
     reason: "ControlAnnouncementPayload: announcement text, display method, title, and locale consumed by the announcement operation."

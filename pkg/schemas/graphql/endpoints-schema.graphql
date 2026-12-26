@@ -1185,6 +1185,7 @@ enum FeatureName {
   toggle
   fabricManagement
   action
+  rtcSession
 }
 
 enum FeaturePropertyName {
@@ -1325,6 +1326,10 @@ enum FeatureOperationName {
   # FabricManagement
   listFabrics
   removeFabric
+
+  # RTCSession
+  initiateSessionWithOffer
+  disconnectSession
   
 }
 
@@ -1362,6 +1367,26 @@ enum FeaturePayloadType {
   CommissioningInformationReport
   FabricList
   FabricRemoval
+  AnswerGeneratedForSessionResponse
+  SessionDisconnectedResponse
+}
+
+type AnswerGeneratedForSessionResponse implements FeatureResponsePayload {
+  type: FeaturePayloadType
+  sessionId: String!
+  sessionDomain: String!
+  answer: SignalingMessage!
+}
+
+type SignalingMessage {
+  value: String!
+  format: String!
+}
+
+type SessionDisconnectedResponse implements FeatureResponsePayload {
+  type: FeaturePayloadType
+  sessionId: String!
+  sessionDomain: String!
 }
 
 type CommissioningInformationReport implements FeatureResponsePayload {

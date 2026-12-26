@@ -20,7 +20,8 @@ These files are hand-authored test scenarios frozen from explicit synthetic inpu
   The selection validates against the dated live schema; the example metadata
   and fallback result are synthetic, not captured device discovery.
 - `alexa-accepted-values.json`: public `Session.ListEndpoints` discovery of a
-  garage door, a blind, a vacuum, a fan and an alarm panel. The accepted values
+  garage door, a blind, a vacuum, a fan, an alarm panel and two cameras, one of
+  which lists no video operation, and instances that are described twice. The accepted values
   come from the feature configuration, from the legacy capability description,
   or from both. Capability descriptions follow the examples in Amazon's public
   device interface documentation; every value is synthetic. The expected result

@@ -259,6 +259,9 @@ type PowerControlRequest struct {
 	State    alexaapimodels.PowerState `json:"state"`
 }
 
+// RTCSignalingFormat Format of a WebRTC offer or answer. Alexa documents only SDP.
+type RTCSignalingFormat = string
+
 // SDKKnownEndpointDisplayCategory Known library EndpointDisplayCategory values. Caller-supplied extensions remain open.
 type SDKKnownEndpointDisplayCategory = string
 

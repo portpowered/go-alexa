@@ -62,6 +62,12 @@ graphql:
         component: ActionPayload
         label: Action
       - document: api/feature-controls.yaml
+        component: RTCSessionOfferPayload
+        label: RTC session offer
+      - document: api/feature-controls.yaml
+        component: RTCSessionDisconnectPayload
+        label: RTC session disconnect
+      - document: api/feature-controls.yaml
         component: ThermostatSetpointSetPayload
         label: Thermostat setpoint set
       - document: api/feature-controls.yaml

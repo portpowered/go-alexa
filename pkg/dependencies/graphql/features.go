@@ -374,6 +374,48 @@ func (c *Client) ControlActionFeature(
 	return c.sendFeatureControlRequest(ctx, featureReq)
 }
 
+// OfferRTCSession sends a WebRTC offer to a camera.
+func (c *Client) OfferRTCSession(
+	ctx context.Context,
+	req *alexamodels.RTCSessionOfferControlRequest,
+) (*alexaapimodels.FeatureControlResponse, error) {
+	if req.SessionId == "" || req.Sdp == "" {
+		return nil, &alexaapimodels.BadRequestError{Message: "a session ID and an SDP offer must be specified"}
+	}
+
+	return c.sendFeatureControlRequest(ctx, FeatureControlRequest{
+		EndpointId:           req.EndpointID,
+		EntityId:             req.EntityID,
+		Instance:             req.Instance,
+		FeatureName:          FeatureNameRtcsession,
+		FeatureOperationName: FeatureOperationNameInitiatesessionwithoffer,
+		Payload: alexamodels.RTCSessionOfferPayload{
+			SessionId:     req.SessionId,
+			SessionDomain: req.SessionDomain,
+			Offer:         alexamodels.RTCSignalingMessage{Format: alexamodels.RTCSignalingFormatSDP, Value: req.Sdp},
+		},
+	})
+}
+
+// DisconnectRTCSession ends a camera's WebRTC session.
+func (c *Client) DisconnectRTCSession(
+	ctx context.Context,
+	req *alexamodels.RTCSessionDisconnectControlRequest,
+) (*alexaapimodels.FeatureControlResponse, error) {
+	if req.SessionId == "" {
+		return nil, &alexaapimodels.BadRequestError{Message: "a session ID must be specified"}
+	}
+
+	return c.sendFeatureControlRequest(ctx, FeatureControlRequest{
+		EndpointId:           req.EndpointID,
+		EntityId:             req.EntityID,
+		Instance:             req.Instance,
+		FeatureName:          FeatureNameRtcsession,
+		FeatureOperationName: FeatureOperationNameDisconnectsession,
+		Payload:              alexamodels.RTCSessionDisconnectPayload{SessionId: req.SessionId, SessionDomain: req.SessionDomain},
+	})
+}
+
 // ControlThermostatFeature controls thermostat target temperature on an endpoint.
 func (c *Client) ControlThermostatFeature(
 	ctx context.Context,

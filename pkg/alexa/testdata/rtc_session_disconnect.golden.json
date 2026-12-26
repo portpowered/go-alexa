@@ -1,0 +1,24 @@
+{
+  "sent": {
+    "endpointId": "synthetic-camera",
+    "featureName": "rtcSession",
+    "featureOperationName": "disconnectSession",
+    "payload": {
+      "sessionDomain": "synthetic-domain",
+      "sessionId": "synthetic-session"
+    }
+  },
+  "received": [
+    {
+      "endpointId": "synthetic-camera",
+      "featureName": "rtcSession",
+      "code": "SUCCESS",
+      "responsePayload": {
+        "__typename": "SessionDisconnectedResponse",
+        "type": "SessionDisconnectedResponse",
+        "sessionId": "synthetic-session",
+        "sessionDomain": "synthetic-domain"
+      }
+    }
+  ]
+}

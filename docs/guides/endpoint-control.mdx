@@ -21,4 +21,33 @@ if len(result.Errors) != 0 {
 
 The target must advertise the selected feature. An accepted request does not confirm the physical device changed state; query state or listen for events when you need an update. Operations depend on the device and account.
 
+## Start camera video
+
+Cameras that report `rtcSession` take a WebRTC offer. Put every ICE candidate in the offer, because Alexa does not support trickle ICE.
+
+```go
+result, err := session.Control(ctx, alexaapimodels.ControlRequest{
+    Target:    camera,
+    Namespace: alexaapimodels.FeatureNameRTCSession,
+    Name:      alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
+    Payload: alexaapimodels.ControlRTCSessionOfferPayload{
+        SessionID: sessionID, SessionDomain: sessionDomain, SDP: offer,
+    },
+})
+if err != nil {
+    return err
+}
+if len(result.Errors) > 0 {
+    return fmt.Errorf("alexa refused the offer: %s", result.Errors[0].Code)
+}
+for _, response := range result.FeatureControlResponses {
+    answer, ok := response.ResponsePayload.(*alexaapimodels.RTCSessionAnswer)
+    if ok {
+        return peer.SetAnswer(answer.SDP)
+    }
+}
+```
+
+Check that the camera lists the `initiateSessionWithOffer` operation first. Some cameras, such as Ring, report `rtcSession` without it, and Alexa answers their offers with `NOT_FOUND`. An Echo Show whose camera service is off answers `ENDPOINT_UNREACHABLE`. Alexa rejects a request without a session domain, but does not document its values. No live answer has been captured yet, so handle an accepted offer that comes back without one. End the session with `FeatureOperationNameDisconnectSession` and the same session ID. An SDP holds IP addresses and session credentials, so keep it out of logs.
+
 See the generated reference for the [feature control mutation](../../graphql/operations/mutation/setendpointfeatures/).

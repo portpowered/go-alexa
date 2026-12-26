@@ -1439,6 +1439,20 @@ mutation SetEndpointFeatures ($input: SetEndpointFeaturesInput!) {
 						isRemovable
 					}
 				}
+				... on AnswerGeneratedForSessionResponse {
+					type
+					sessionId
+					sessionDomain
+					answer {
+						value
+						format
+					}
+				}
+				... on SessionDisconnectedResponse {
+					type
+					sessionId
+					sessionDomain
+				}
 				... on FabricRemoval {
 					type
 					fabric {

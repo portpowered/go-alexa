@@ -62,6 +62,24 @@
       }
     }
   ],
+  "synthetic-camera-controllable": [
+    {
+      "name": "rtcSession",
+      "operations": [
+        {
+          "name": "initiateSessionWithOffer"
+        },
+        {
+          "name": "disconnectSession"
+        }
+      ]
+    }
+  ],
+  "synthetic-camera-without-operations": [
+    {
+      "name": "rtcSession"
+    }
+  ],
   "synthetic-fan": [
     {
       "name": "toggle",
@@ -305,6 +323,33 @@
       }
     }
   ],
+  "synthetic-legacy-order": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode"
+        },
+        {
+          "name": "adjustMode"
+        }
+      ]
+    }
+  ],
   "synthetic-panel": [
     {
       "name": "securityPanel",
@@ -493,6 +538,107 @@
           }
         }
       }
+    }
+  ],
+  "synthetic-repeated-entries": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "friendlyName": {
+            "value": "Position",
+            "type": "PLAIN"
+          },
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        },
+        {
+          "name": "adjustMode"
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Open"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Up"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "synthetic-repeated-partial-configuration": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode"
+        },
+        {
+          "name": "adjustMode"
+        }
+      ]
+    }
+  ],
+  "synthetic-repeated-partial-range": [
+    {
+      "name": "range",
+      "instance": "Synthetic.Range",
+      "config": {
+        "range": {
+          "unitOfMeasure": {
+            "value": "Alexa.Unit.Percent",
+            "type": "ASSET"
+          },
+          "supportedRange": {
+            "minimumValue": 0,
+            "maximumValue": 10,
+            "precision": 1
+          },
+          "presets": [
+            {
+              "rangeValue": 3
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setRangeValue"
+        }
+      ]
     }
   ],
   "synthetic-states": [

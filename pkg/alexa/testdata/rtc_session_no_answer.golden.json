@@ -1,0 +1,22 @@
+{
+  "sent": {
+    "endpointId": "synthetic-camera",
+    "featureName": "rtcSession",
+    "featureOperationName": "initiateSessionWithOffer",
+    "payload": {
+      "offer": {
+        "format": "SDP",
+        "value": "synthetic-offer"
+      },
+      "sessionDomain": "synthetic-domain",
+      "sessionId": "synthetic-session"
+    }
+  },
+  "received": [
+    {
+      "endpointId": "synthetic-camera",
+      "featureName": "rtcSession",
+      "code": "SUCCESS"
+    }
+  ]
+}
