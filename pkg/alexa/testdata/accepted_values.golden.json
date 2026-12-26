@@ -84,6 +84,49 @@
       ]
     }
   ],
+  "synthetic-garage-configuration-only": [
+    {
+      "name": "mode",
+      "instance": "GarageDoor.Position",
+      "config": {
+        "mode": {
+          "friendlyName": {
+            "value": "Door",
+            "type": "PLAIN"
+          },
+          "options": [
+            {
+              "value": "Position.Up",
+              "friendlyNames": [
+                {
+                  "value": "Offen",
+                  "type": "PLAIN"
+                }
+              ]
+            },
+            {
+              "value": "Position.Down",
+              "friendlyNames": [
+                {
+                  "value": "Geschlossen",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        },
+        {
+          "name": "adjustMode"
+        }
+      ]
+    }
+  ],
   "synthetic-garage-configured": [
     {
       "name": "mode",
@@ -116,12 +159,12 @@
               "value": "Position.Down",
               "friendlyNames": [
                 {
-                  "value": "Alexa.Value.Close",
-                  "type": "ASSET"
-                },
-                {
                   "value": "Closed",
                   "type": "PLAIN"
+                },
+                {
+                  "value": "Alexa.Value.Close",
+                  "type": "ASSET"
                 }
               ]
             }
@@ -271,6 +314,208 @@
             "ARMED_AWAY",
             "DISARMED"
           ]
+        }
+      }
+    }
+  ],
+  "synthetic-panel-configured": [
+    {
+      "name": "securityPanel",
+      "config": {
+        "securityPanel": {
+          "supportedArmStates": [
+            "ARMED_STAY",
+            "DISARMED"
+          ]
+        }
+      }
+    }
+  ],
+  "synthetic-partly-unreadable": [
+    {
+      "name": "mode",
+      "instance": "Partial.Mode",
+      "config": {
+        "mode": {
+          "options": [
+            {
+              "value": "A",
+              "friendlyNames": [
+                {
+                  "value": "Alexa.Value.Open",
+                  "type": "ASSET"
+                }
+              ]
+            },
+            {
+              "value": "B"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Open"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "A"
+            }
+          }
+        ],
+        "states": [
+          {
+            "states": [
+              "Alexa.States.Closed"
+            ],
+            "value": "B"
+          }
+        ]
+      }
+    },
+    {
+      "name": "range",
+      "instance": "Partial.Range",
+      "config": {
+        "range": {
+          "friendlyName": {
+            "value": "Alexa.Setting.FanSpeed",
+            "type": "ASSET"
+          },
+          "supportedRange": {
+            "minimumValue": 1,
+            "maximumValue": 3,
+            "precision": 1
+          },
+          "presets": [
+            {
+              "rangeValue": 3,
+              "friendlyName": {
+                "value": "Alexa.Value.High",
+                "type": "ASSET"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "securityPanel",
+      "config": {
+        "securityPanel": {
+          "supportedArmStates": [
+            "ARMED_AWAY"
+          ]
+        }
+      }
+    },
+    {
+      "name": "toggle",
+      "instance": "Partial.Toggle",
+      "config": {
+        "toggle": {
+          "friendlyName": {
+            "value": "Alexa.Setting.Oscillate",
+            "type": "ASSET"
+          }
+        }
+      }
+    }
+  ],
+  "synthetic-states": [
+    {
+      "name": "action",
+      "instance": "State.Action",
+      "config": {
+        "action": {
+          "supportedStates": [
+            "START",
+            "PAUSE"
+          ],
+          "actions": [
+            {
+              "id": "clean",
+              "friendlyNames": [
+                {
+                  "value": "Clean",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "mode",
+      "instance": "State.Mode",
+      "config": {
+        "mode": {
+          "friendlyName": {
+            "value": "Door",
+            "type": "PLAIN"
+          },
+          "options": [
+            {
+              "value": "Position.Up",
+              "friendlyNames": [
+                {
+                  "value": "Offen",
+                  "type": "PLAIN"
+                }
+              ]
+            },
+            {
+              "value": "Position.Down",
+              "friendlyNames": [
+                {
+                  "value": "Geschlossen",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "mode",
+      "instance": "State.None"
+    },
+    {
+      "name": "range",
+      "instance": "State.Range",
+      "config": {
+        "range": {
+          "friendlyName": {
+            "value": "Level",
+            "type": "PLAIN"
+          },
+          "supportedRange": {
+            "minimumValue": 0,
+            "maximumValue": 100,
+            "precision": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "toggle",
+      "instance": "State.Toggle",
+      "config": {
+        "toggle": {
+          "friendlyName": {
+            "value": "Fan",
+            "type": "PLAIN"
+          }
         }
       }
     }

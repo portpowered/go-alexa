@@ -573,8 +573,7 @@ components:
       description: Labels attached to a legacy capability, mode or preset.
       properties:
         friendlyNames:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityName'}
+          description: List of LegacyCapabilityName, open so that each is read separately.
           x-go-type-skip-optional-pointer: true
       additionalProperties: true
     LegacyCapabilityMode:
@@ -583,7 +582,9 @@ components:
       required: [value]
       properties:
         value: {type: string}
-        modeResources: {$ref: '#/components/schemas/LegacyCapabilityResources'}
+        modeResources:
+          description: LegacyCapabilityResources, read separately so that a bad label does not lose the mode.
+          x-go-type-skip-optional-pointer: true
       additionalProperties: true
     LegacyCapabilityRange:
       type: object
@@ -596,34 +597,10 @@ components:
     LegacyCapabilityPreset:
       type: object
       description: One named value of a legacy range capability.
-      required: [rangeValue]
       properties:
         rangeValue: {type: number, x-go-type: float64}
-        presetResources: {$ref: '#/components/schemas/LegacyCapabilityResources'}
-      additionalProperties: true
-    LegacyCapabilityModeConfiguration:
-      type: object
-      description: Configuration member of a legacy mode capability.
-      properties:
-        ordered:
-          type: boolean
-          x-go-type-skip-optional-pointer: true
-        supportedModes:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityMode'}
-          x-go-type-skip-optional-pointer: true
-      additionalProperties: true
-    LegacyCapabilityRangeConfiguration:
-      type: object
-      description: Configuration member of a legacy range capability.
-      properties:
-        supportedRange: {$ref: '#/components/schemas/LegacyCapabilityRange'}
-        unitOfMeasure:
-          type: string
-          x-go-type-skip-optional-pointer: true
-        presets:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityPreset'}
+        presetResources:
+          description: LegacyCapabilityResources, read separately so that a bad label does not lose the preset.
           x-go-type-skip-optional-pointer: true
       additionalProperties: true
     LegacyCapabilityArmState:
@@ -633,13 +610,25 @@ components:
       properties:
         value: {type: string}
       additionalProperties: true
-    LegacyCapabilitySecurityPanelConfiguration:
+    LegacyCapabilityConfiguration:
       type: object
-      description: Configuration member of a legacy security panel capability.
+      description: >-
+        Configuration member of a legacy capability. Every member is open, because each one,
+        and each entry of a list, is read separately so that one bad entry does not lose the others.
       properties:
+        ordered: {x-go-type-skip-optional-pointer: true}
+        supportedModes:
+          description: List of LegacyCapabilityMode.
+          x-go-type-skip-optional-pointer: true
+        supportedRange:
+          description: LegacyCapabilityRange.
+          x-go-type-skip-optional-pointer: true
+        unitOfMeasure: {x-go-type-skip-optional-pointer: true}
+        presets:
+          description: List of LegacyCapabilityPreset.
+          x-go-type-skip-optional-pointer: true
         supportedArmStates:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityArmState'}
+          description: List of LegacyCapabilityArmState.
           x-go-type-skip-optional-pointer: true
       additionalProperties: true
     LegacyCapabilityDirective:
@@ -684,15 +673,13 @@ components:
       additionalProperties: true
     LegacyCapabilitySemantics:
       type: object
-      description: Semantics member of a legacy capability.
+      description: Semantics member of a legacy capability. Mappings are open so that each is read separately.
       properties:
         actionMappings:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityActionMapping'}
+          description: List of LegacyCapabilityActionMapping.
           x-go-type-skip-optional-pointer: true
         stateMappings:
-          type: array
-          items: {$ref: '#/components/schemas/LegacyCapabilityStateMapping'}
+          description: List of LegacyCapabilityStateMapping.
           x-go-type-skip-optional-pointer: true
       additionalProperties: true
     LegacyCapabilityVerification:

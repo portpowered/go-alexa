@@ -2,6 +2,7 @@ package alexa
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/portpowered/go-alexa/pkg/alexaapimodels"
@@ -26,9 +27,8 @@ var legacyControllerFeatures = map[string]alexaapimodels.FeatureName{
 func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 	index := make(legacyCapabilities)
 
-	for _, capability := range capabilities {
-		payload, decoded := decodeLegacy[alexamodels.LegacyCapabilityPayload](capability)
-		if !decoded || payload.InterfaceName == nil {
+	for _, payload := range decodeEach[alexamodels.LegacyCapabilityPayload](capabilities) {
+		if payload.InterfaceName == nil {
 			continue
 		}
 
@@ -38,7 +38,15 @@ func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 		}
 
 		instance, _ := payload.AdditionalProperties["instance"].(string)
-		index[featureIdentity(alexaapimodels.Feature{Name: name, Instance: instance})] = payload
+		identity := featureIdentity(alexaapimodels.Feature{Name: name, Instance: instance})
+
+		// An instance can be described twice. A bare entry must not replace a full one.
+		_, repeated := index[identity]
+		if repeated && payload.AdditionalProperties["configuration"] == nil {
+			continue
+		}
+
+		index[identity] = payload
 	}
 
 	return index
@@ -68,6 +76,8 @@ func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
 		enrichArmStates(feature.Config, configuration)
 	}
 
+	enrichName(feature, legacyNames(payload.AdditionalProperties["capabilityResources"]))
+
 	if *feature.Config == (alexaapimodels.FeatureConfig{}) {
 		feature.Config = nil
 	}
@@ -76,91 +86,146 @@ func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
 	markVerifications(feature.Operations, payload.AdditionalProperties["verificationsRequired"])
 }
 
+// enrichName names a feature that has no name yet. A name alone is worth a
+// configuration only for a toggle, which has no other accepted values.
+func enrichName(feature *alexaapimodels.Feature, names []alexaapimodels.NameValue) {
+	if len(names) == 0 {
+		return
+	}
+
+	config := feature.Config
+	if feature.Name == alexaapimodels.FeatureNameToggle && config.Toggle == nil {
+		config.Toggle = &alexaapimodels.ToggleConfig{}
+	}
+
+	switch {
+	case config.Toggle != nil && config.Toggle.FriendlyName == nil:
+		config.Toggle.FriendlyName = &names[0]
+	case config.Mode != nil && config.Mode.FriendlyName == nil:
+		config.Mode.FriendlyName = &names[0]
+	case config.Range != nil && config.Range.FriendlyName == nil:
+		config.Range.FriendlyName = &names[0]
+	}
+}
+
 func enrichModes(config *alexaapimodels.FeatureConfig, configuration interface{}) {
-	legacy, ok := decodeLegacy[alexamodels.LegacyCapabilityModeConfiguration](configuration)
-	if !ok || len(legacy.SupportedModes) == 0 {
+	legacy, _ := decodeLegacy[alexamodels.LegacyCapabilityConfiguration](configuration)
+
+	var options []alexaapimodels.ModeOption
+
+	for _, mode := range decodeEach[alexamodels.LegacyCapabilityMode](legacy.SupportedModes) {
+		if mode.Value != "" {
+			options = append(options, alexaapimodels.ModeOption{Value: mode.Value, FriendlyNames: legacyNames(mode.ModeResources)})
+		}
+	}
+
+	if len(options) == 0 {
 		return
 	}
 
 	if config.Mode == nil || len(config.Mode.Options) == 0 {
-		mode := &alexaapimodels.ModeConfig{Ordered: legacy.Ordered}
+		ordered, _ := legacy.Ordered.(bool)
+		mode := &alexaapimodels.ModeConfig{Ordered: ordered, Options: options}
+
 		if config.Mode != nil {
 			mode.FriendlyName = config.Mode.FriendlyName
 		}
 
-		for _, supported := range legacy.SupportedModes {
-			mode.Options = append(mode.Options, alexaapimodels.ModeOption{Value: supported.Value})
-		}
-
 		config.Mode = mode
-	}
 
-	names := make(map[string][]alexaapimodels.NameValue, len(legacy.SupportedModes))
-	for _, supported := range legacy.SupportedModes {
-		names[supported.Value] = legacyNames(supported.ModeResources)
+		return
 	}
 
 	for i := range config.Mode.Options {
 		option := &config.Mode.Options[i]
-		option.FriendlyNames = append(option.FriendlyNames, names[option.Value]...)
+
+		for _, described := range options {
+			if described.Value == option.Value {
+				option.FriendlyNames = appendMissingNames(option.FriendlyNames, described.FriendlyNames)
+			}
+		}
 	}
 }
 
-func enrichRange(config *alexaapimodels.FeatureConfig, configuration interface{}) {
-	legacy, ok := decodeLegacy[alexamodels.LegacyCapabilityRangeConfiguration](configuration)
-	if !ok || legacy.SupportedRange == nil || config.Range != nil {
-		return
-	}
-
-	converted := &alexaapimodels.RangeConfig{
-		SupportedRange: &alexaapimodels.SupportedRange{
-			MinimumValue: legacy.SupportedRange.MinimumValue,
-			MaximumValue: legacy.SupportedRange.MaximumValue,
-			Precision:    legacy.SupportedRange.Precision,
-		},
-	}
-
-	if legacy.UnitOfMeasure != "" {
-		converted.UnitOfMeasure = &alexaapimodels.NameValue{
-			Type: alexaapimodels.NameValueTypeAsset, Value: legacy.UnitOfMeasure,
+func appendMissingNames(names, additions []alexaapimodels.NameValue) []alexaapimodels.NameValue {
+	for _, name := range additions {
+		if !slices.Contains(names, name) {
+			names = append(names, name)
 		}
 	}
 
-	for _, preset := range legacy.Presets {
-		option := alexaapimodels.RangePreset{RangeValue: preset.RangeValue}
+	return names
+}
+
+func enrichRange(config *alexaapimodels.FeatureConfig, configuration interface{}) {
+	legacy, _ := decodeLegacy[alexamodels.LegacyCapabilityConfiguration](configuration)
+
+	bounds, bounded := decodeLegacy[alexamodels.LegacyCapabilityRange](legacy.SupportedRange)
+
+	if config.Range == nil {
+		if !bounded || bounds.MaximumValue <= bounds.MinimumValue {
+			return
+		}
+
+		config.Range = &alexaapimodels.RangeConfig{
+			SupportedRange: &alexaapimodels.SupportedRange{
+				MinimumValue: bounds.MinimumValue,
+				MaximumValue: bounds.MaximumValue,
+				Precision:    bounds.Precision,
+			},
+		}
+	}
+
+	unit, _ := legacy.UnitOfMeasure.(string)
+	if config.Range.UnitOfMeasure == nil && unit != "" {
+		config.Range.UnitOfMeasure = &alexaapimodels.NameValue{Type: alexaapimodels.NameValueTypeAsset, Value: unit}
+	}
+
+	if len(config.Range.Presets) > 0 {
+		return
+	}
+
+	for _, preset := range decodeEach[alexamodels.LegacyCapabilityPreset](legacy.Presets) {
+		if preset.RangeValue == nil {
+			continue
+		}
+
+		option := alexaapimodels.RangePreset{RangeValue: *preset.RangeValue}
 		if names := legacyNames(preset.PresetResources); len(names) > 0 {
 			option.FriendlyName = &names[0]
 		}
 
-		converted.Presets = append(converted.Presets, option)
+		config.Range.Presets = append(config.Range.Presets, option)
 	}
-
-	config.Range = converted
 }
 
 func enrichArmStates(config *alexaapimodels.FeatureConfig, configuration interface{}) {
-	legacy, ok := decodeLegacy[alexamodels.LegacyCapabilitySecurityPanelConfiguration](configuration)
-	if !ok || len(legacy.SupportedArmStates) == 0 || config.SecurityPanel != nil {
+	legacy, _ := decodeLegacy[alexamodels.LegacyCapabilityConfiguration](configuration)
+
+	if config.SecurityPanel != nil && len(config.SecurityPanel.SupportedArmStates) > 0 {
 		return
 	}
 
-	panel := &alexaapimodels.SecurityPanelConfig{}
-	for _, state := range legacy.SupportedArmStates {
-		panel.SupportedArmStates = append(panel.SupportedArmStates, state.Value)
+	var states []string
+
+	for _, state := range decodeEach[alexamodels.LegacyCapabilityArmState](legacy.SupportedArmStates) {
+		if state.Value != "" {
+			states = append(states, state.Value)
+		}
 	}
 
-	config.SecurityPanel = panel
+	if len(states) > 0 {
+		config.SecurityPanel = &alexaapimodels.SecurityPanelConfig{SupportedArmStates: states}
+	}
 }
 
 // legacyNames returns asset IDs before text, because they mean the same in every language.
-func legacyNames(resources *alexamodels.LegacyCapabilityResources) []alexaapimodels.NameValue {
-	if resources == nil {
-		return nil
-	}
-
+func legacyNames(raw interface{}) []alexaapimodels.NameValue {
 	var assets, texts []alexaapimodels.NameValue
 
-	for _, name := range resources.FriendlyNames {
+	resources, _ := decodeLegacy[alexamodels.LegacyCapabilityResources](raw)
+
+	for _, name := range decodeEach[alexamodels.LegacyCapabilityName](resources.FriendlyNames) {
 		switch {
 		case name.Value == nil:
 		case name.Value.AssetId != "":
@@ -174,19 +239,24 @@ func legacyNames(resources *alexamodels.LegacyCapabilityResources) []alexaapimod
 }
 
 func legacySemantics(raw interface{}) *alexaapimodels.FeatureSemantics {
-	legacy, ok := decodeLegacy[alexamodels.LegacyCapabilitySemantics](raw)
-	if !ok || len(legacy.ActionMappings)+len(legacy.StateMappings) == 0 {
-		return nil
-	}
-
+	legacy, _ := decodeLegacy[alexamodels.LegacyCapabilitySemantics](raw)
 	semantics := &alexaapimodels.FeatureSemantics{}
-	for _, mapping := range legacy.ActionMappings {
+
+	for _, mapping := range decodeEach[alexamodels.LegacyCapabilityActionMapping](legacy.ActionMappings) {
+		if len(mapping.Actions) == 0 || mapping.Directive.Name == "" {
+			continue
+		}
+
 		semantics.Actions = append(semantics.Actions, alexaapimodels.SemanticAction{
 			Actions: mapping.Actions, Directive: mapping.Directive.Name, Payload: mapping.Directive.Payload,
 		})
 	}
 
-	for _, mapping := range legacy.StateMappings {
+	for _, mapping := range decodeEach[alexamodels.LegacyCapabilityStateMapping](legacy.StateMappings) {
+		if len(mapping.States) == 0 || (mapping.Value == nil && mapping.Range == nil) {
+			continue
+		}
+
 		state := alexaapimodels.SemanticState{States: mapping.States, Value: mapping.Value}
 		if mapping.Range != nil {
 			state.Between = &alexaapimodels.SemanticRange{
@@ -197,24 +267,38 @@ func legacySemantics(raw interface{}) *alexaapimodels.FeatureSemantics {
 		semantics.States = append(semantics.States, state)
 	}
 
+	if len(semantics.Actions)+len(semantics.States) == 0 {
+		return nil
+	}
+
 	return semantics
 }
 
 // markVerifications flags the operations whose directive needs verification.
 // Directives and operations differ only in case, as in SetMode and setMode.
 func markVerifications(operations []alexaapimodels.FeatureOperation, raw interface{}) {
-	verifications, ok := decodeLegacy[[]alexamodels.LegacyCapabilityVerification](raw)
-	if !ok {
-		return
-	}
-
-	for _, verification := range verifications {
+	for _, verification := range decodeEach[alexamodels.LegacyCapabilityVerification](raw) {
 		for i := range operations {
 			if strings.EqualFold(operations[i].Name, verification.Directive) {
 				operations[i].VerificationRequired = true
 			}
 		}
 	}
+}
+
+// decodeEach reads the entries of a list one at a time and skips the unreadable ones.
+func decodeEach[T any](raw interface{}) []T {
+	entries, _ := raw.([]interface{})
+	values := make([]T, 0, len(entries))
+
+	for _, entry := range entries {
+		value, ok := decodeLegacy[T](entry)
+		if ok {
+			values = append(values, value)
+		}
+	}
+
+	return values
 }
 
 //nolint:ireturn // The caller selects the generated payload type.

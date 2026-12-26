@@ -14,7 +14,8 @@ import (
 	replay "github.com/portpowered/go-alexa/pkg/testing"
 )
 
-// TestListEndpoints_KeepsAcceptedValues compares discovery with a golden file.
+// TestListEndpoints_KeepsAcceptedValues compares discovery and a state
+// read with a golden file.
 // Set ALEXA_UPDATE_GOLDEN=1 to rewrite it.
 func TestListEndpoints_KeepsAcceptedValues(t *testing.T) {
 	t.Parallel()
@@ -37,7 +38,15 @@ func TestListEndpoints_KeepsAcceptedValues(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	response, err := session.ListEndpoints(context.Background(), alexaapimodels.EndpointQuery{})
+	discovered, err := session.ListEndpoints(context.Background(), alexaapimodels.EndpointQuery{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stateful, err := session.ListEndpoints(context.Background(), alexaapimodels.EndpointQuery{
+		EndpointIDs:   []string{"synthetic-states"},
+		IncludeFields: &alexaapimodels.EndpointIncludeFields{Properties: true, Features: true},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,8 +56,8 @@ func TestListEndpoints_KeepsAcceptedValues(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	features := make(map[string][]alexaapimodels.Feature, len(response.Results))
-	for _, endpoint := range response.Results {
+	features := make(map[string][]alexaapimodels.Feature, len(discovered.Results)+len(stateful.Results))
+	for _, endpoint := range append(discovered.Results, stateful.Results...) {
 		features[endpoint.EndpointID] = endpoint.Features
 	}
 

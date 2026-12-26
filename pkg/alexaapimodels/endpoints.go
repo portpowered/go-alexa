@@ -237,7 +237,8 @@ type PropertyError struct {
 type FeatureOperation struct {
 	Name string `json:"name"`
 	// VerificationRequired reports that Alexa wants extra confirmation, such as a
-	// spoken yes, before it performs the operation.
+	// spoken yes, before it performs the operation. Only endpoint discovery reads
+	// it. It is false in state responses and in the air quality monitor fallback.
 	VerificationRequired bool `exhaustruct:"optional" json:"verificationRequired,omitempty"`
 }
 
