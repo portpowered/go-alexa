@@ -323,6 +323,33 @@
       }
     }
   ],
+  "synthetic-legacy-order": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode"
+        },
+        {
+          "name": "adjustMode"
+        }
+      ]
+    }
+  ],
   "synthetic-panel": [
     {
       "name": "securityPanel",
@@ -511,6 +538,78 @@
           }
         }
       }
+    }
+  ],
+  "synthetic-repeated-entries": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "friendlyName": {
+            "value": "Position",
+            "type": "PLAIN"
+          },
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        },
+        {
+          "name": "adjustMode"
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Open"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Up"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "synthetic-repeated-partial-configuration": [
+    {
+      "name": "mode",
+      "instance": "Synthetic.Mode",
+      "config": {
+        "mode": {
+          "ordered": true,
+          "options": [
+            {
+              "value": "Position.Up"
+            },
+            {
+              "value": "Position.Down"
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode"
+        },
+        {
+          "name": "adjustMode"
+        }
+      ]
     }
   ],
   "synthetic-states": [

@@ -37,6 +37,9 @@ result, err := session.Control(ctx, alexaapimodels.ControlRequest{
 if err != nil {
     return err
 }
+if len(result.Errors) > 0 {
+    return fmt.Errorf("alexa refused the offer: %s", result.Errors[0].Code)
+}
 for _, response := range result.FeatureControlResponses {
     answer, ok := response.ResponsePayload.(*alexaapimodels.RTCSessionAnswer)
     if ok {

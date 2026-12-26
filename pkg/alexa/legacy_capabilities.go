@@ -12,7 +12,8 @@ import (
 // legacyCapabilities indexes an endpoint's legacy capability descriptions by
 // feature name and instance. They repeat what the manufacturer declared, which
 // includes the meanings of modes and ranges that the feature configuration omits.
-type legacyCapabilities map[string]alexamodels.LegacyCapabilityPayload
+// An instance can be described more than once.
+type legacyCapabilities map[string][]alexamodels.LegacyCapabilityPayload
 
 // legacyControllerFeatures lists the legacy interfaces with accepted values.
 //
@@ -40,30 +41,10 @@ func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 		instance, _ := payload.AdditionalProperties["instance"].(string)
 		identity := featureIdentity(alexaapimodels.Feature{Name: name, Instance: instance})
 
-		// An instance can be described twice. Members of the later entry win, but
-		// one that the later entry lacks is kept.
-		_, repeated := index[identity]
-		if repeated && payload.AdditionalProperties == nil {
-			continue
-		}
-
-		for member, value := range index[identity].AdditionalProperties {
-			if isEmptyMember(payload.AdditionalProperties[member]) {
-				payload.AdditionalProperties[member] = value
-			}
-		}
-
-		index[identity] = payload
+		index[identity] = append(index[identity], payload)
 	}
 
 	return index
-}
-
-func isEmptyMember(value interface{}) bool {
-	members, _ := value.(map[string]interface{})
-	entries, _ := value.([]interface{})
-
-	return value == nil || (members != nil && len(members) == 0) || (entries != nil && len(entries) == 0)
 }
 
 func (c legacyCapabilities) enrichAll(features []alexaapimodels.Feature) {
@@ -72,18 +53,31 @@ func (c legacyCapabilities) enrichAll(features []alexaapimodels.Feature) {
 	}
 }
 
-// enrich adds what the legacy description knows about a feature and the feature
-// itself lacks. A member that cannot be read is skipped on its own.
+// enrich adds what the legacy descriptions know about a feature and the feature
+// itself lacks. The last description goes first, because a later one wins. A
+// member that cannot be read is skipped on its own.
 func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
-	payload, ok := c[featureIdentity(*feature)]
-	if !ok {
-		return
-	}
-
 	if feature.Config == nil {
 		feature.Config = &alexaapimodels.FeatureConfig{}
 	}
 
+	payloads := c[featureIdentity(*feature)]
+
+	for _, payload := range slices.Backward(payloads) {
+		enrichValues(feature, payload)
+	}
+
+	// The name may stand in another description than the values it belongs to.
+	for _, payload := range slices.Backward(payloads) {
+		enrichName(feature, legacyNames(payload.AdditionalProperties["capabilityResources"]))
+	}
+
+	if *feature.Config == (alexaapimodels.FeatureConfig{}) {
+		feature.Config = nil
+	}
+}
+
+func enrichValues(feature *alexaapimodels.Feature, payload alexamodels.LegacyCapabilityPayload) {
 	configuration := payload.AdditionalProperties["configuration"]
 
 	//nolint:exhaustive // Only features in legacyControllerFeatures are indexed.
@@ -96,13 +90,10 @@ func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
 		enrichArmStates(feature.Config, configuration)
 	}
 
-	enrichName(feature, legacyNames(payload.AdditionalProperties["capabilityResources"]))
-
-	if *feature.Config == (alexaapimodels.FeatureConfig{}) {
-		feature.Config = nil
+	if feature.Semantics == nil {
+		feature.Semantics = legacySemantics(payload.AdditionalProperties["semantics"])
 	}
 
-	feature.Semantics = legacySemantics(payload.AdditionalProperties["semantics"])
 	markVerifications(feature.Operations, payload.AdditionalProperties["verificationsRequired"])
 }
 
@@ -139,13 +130,13 @@ func enrichModes(config *alexaapimodels.FeatureConfig, configuration interface{}
 		}
 	}
 
-	if len(options) == 0 {
-		return
-	}
-
 	ordered, _ := legacy.Ordered.(bool)
 
 	if config.Mode == nil || len(config.Mode.Options) == 0 {
+		if len(options) == 0 {
+			return
+		}
+
 		mode := &alexaapimodels.ModeConfig{Ordered: ordered, Options: options}
 
 		if config.Mode != nil {
