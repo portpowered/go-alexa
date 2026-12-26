@@ -210,7 +210,7 @@ func lockAndModeFeatureCases(base alexamodels.BaseFeatureRequest) []featureContr
 			name:      "locked",
 			feature:   string(FeatureNameLock),
 			operation: string(FeatureOperationNameLock),
-			payload:   map[string]any{"lockState": "LOCKED"},
+			payload:   nil,
 			call: func(client *Client) error {
 				_, err := client.ControlLockFeature(
 					context.Background(),
@@ -224,7 +224,7 @@ func lockAndModeFeatureCases(base alexamodels.BaseFeatureRequest) []featureContr
 			name:      "unlocked",
 			feature:   string(FeatureNameLock),
 			operation: string(FeatureOperationNameUnlock),
-			payload:   map[string]any{"lockState": "UNLOCKED"},
+			payload:   nil,
 			call: func(client *Client) error {
 				_, err := client.ControlLockFeature(
 					context.Background(),
