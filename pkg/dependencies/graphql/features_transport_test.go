@@ -7,7 +7,6 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/portpowered/go-alexa/pkg/alexaapimodels"
@@ -785,7 +784,6 @@ func TestControlLockFeatureSendsOnlyEndpointAndOperation(t *testing.T) {
 				WithBearerToken("synthetic-control-token"),
 				WithHTTPClient(&http.Client{Transport: graphqlRoundTripper(func(request *http.Request) (*http.Response, error) {
 					var envelope struct {
-						Query     string         `json:"query"`
 						Variables map[string]any `json:"variables"`
 					}
 
@@ -794,14 +792,11 @@ func TestControlLockFeatureSendsOnlyEndpointAndOperation(t *testing.T) {
 						t.Fatalf("decode lock request: %v", err)
 					}
 
-					want := map[string]any{"endpointId": syntheticEndpointID, "operation": string(operation)}
+					want := map[string]any{"input": map[string]any{"featureControlRequests": []any{map[string]any{
+						"endpointId": syntheticEndpointID, "featureName": "lock", "featureOperationName": string(operation),
+					}}}}
 					if !reflect.DeepEqual(envelope.Variables, want) {
-						t.Errorf("unexpected lock variables: got %#v want %#v", envelope.Variables, want)
-					}
-
-					fields := "{endpointId:$endpointId,featureName:lock,featureOperationName:$operation}"
-					if !strings.Contains(envelope.Query, fields) {
-						t.Errorf("a lock request must name only endpoint, feature and operation: %s", envelope.Query)
+						t.Errorf("a lock request must send only endpoint, feature and operation: got %#v want %#v", envelope.Variables, want)
 					}
 
 					return graphqlSyntheticResponse(request, http.StatusOK, `{"data":{"setEndpointFeatures":{`+

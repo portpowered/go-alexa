@@ -181,9 +181,7 @@ func TestSyntheticFeatureControlDispatch(t *testing.T) {
 					}
 					var envelope struct {
 						Variables struct {
-							EndpointID string `json:"endpointId"`
-							Operation  string `json:"operation"`
-							Input      struct {
+							Input struct {
 								FeatureControlRequests []map[string]any `json:"featureControlRequests"`
 							} `json:"input"`
 						} `json:"variables"`
@@ -192,18 +190,10 @@ func TestSyntheticFeatureControlDispatch(t *testing.T) {
 					if err != nil {
 						t.Errorf("decode control request: %v", err)
 					}
-					controls := envelope.Variables.Input.FeatureControlRequests
-					if test.feature == m.FeatureNameLock {
-						// Lock has its own mutation, which names the feature in the document.
-						controls = []map[string]any{{
-							"endpointId": envelope.Variables.EndpointID, "featureName": "lock",
-							"featureOperationName": envelope.Variables.Operation,
-						}}
-					}
-					if len(controls) != 1 {
-						t.Errorf("control requests = %v", controls)
+					if len(envelope.Variables.Input.FeatureControlRequests) != 1 {
+						t.Errorf("control requests = %v", envelope.Variables.Input.FeatureControlRequests)
 					} else {
-						assertSyntheticControl(t, test.feature, controls[0])
+						assertSyntheticControl(t, test.feature, envelope.Variables.Input.FeatureControlRequests[0])
 					}
 
 					return &http.Response{

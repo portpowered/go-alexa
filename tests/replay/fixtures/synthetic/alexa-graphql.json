@@ -173,7 +173,7 @@
           "application/json"
         ]
       },
-      "body": "{\"operationName\":\"SetLockFeature\",\"query\":\"mutation SetLockFeature ($endpointId: String!, $operation: FeatureOperationName!) { setEndpointFeatures(setEndpointFeaturesInput: {featureControlRequests:[{endpointId:$endpointId,featureName:lock,featureOperationName:$operation}]}) { featureControlResponses { endpointId featureName instance featureOperationName payload code } errors { endpointId featureName instance featureOperationName payload code message } } }\",\"variables\":{\"endpointId\":\"synthetic-endpoint\",\"operation\":\"lock\"}}"
+      "body": "{\"operationName\":\"SetLockFeature\",\"query\":\"mutation SetLockFeature ($input: SetEndpointFeaturesInput!) { setEndpointFeatures(setEndpointFeaturesInput: $input) { featureControlResponses { endpointId featureName instance featureOperationName payload code } errors { endpointId featureName instance featureOperationName payload code message } } }\",\"variables\":{\"input\":{\"featureControlRequests\":[{\"endpointId\":\"synthetic-endpoint\",\"featureName\":\"lock\",\"featureOperationName\":\"lock\"}]}}}"
     },
     "response": {
       "status": 200,

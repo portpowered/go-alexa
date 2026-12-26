@@ -1503,8 +1503,8 @@ func SetEndpointFeatures(
 
 // The mutation executed by SetLockFeature.
 const SetLockFeature_Operation = `
-mutation SetLockFeature ($endpointId: String!, $operation: FeatureOperationName!) {
-	setEndpointFeatures(setEndpointFeaturesInput: {featureControlRequests:[{endpointId:$endpointId,featureName:lock,featureOperationName:$operation}]}) {
+mutation SetLockFeature ($input: SetEndpointFeaturesInput!) {
+	setEndpointFeatures(setEndpointFeaturesInput: $input) {
 		featureControlResponses {
 			endpointId
 			featureName
@@ -1526,18 +1526,17 @@ mutation SetLockFeature ($endpointId: String!, $operation: FeatureOperationName!
 }
 `
 
+// The lock variant of SetEndpointFeatures. It leaves entityId, instance and payload out of the request.
 func SetLockFeature(
 	ctx_ context.Context,
 	client_ graphql.Client,
-	endpointId string,
-	operation FeatureOperationName,
+	input SetLockFeatureInput,
 ) (data_ *SetLockFeatureResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "SetLockFeature",
 		Query:  SetLockFeature_Operation,
 		Variables: &__SetLockFeatureInput{
-			EndpointId: endpointId,
-			Operation:  operation,
+			Input: input,
 		},
 	}
 

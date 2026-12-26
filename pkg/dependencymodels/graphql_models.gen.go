@@ -9146,6 +9146,35 @@ func (v *ListEndpointsWithStatesResponse) GetListEndpoints() ListEndpointsWithSt
 	return v.ListEndpoints
 }
 
+type LockFeatureControlRequest struct {
+	EntityId             string               `json:"entityId,omitempty"`
+	EndpointId           string               `json:"endpointId"`
+	FeatureName          FeatureName          `json:"featureName"`
+	Instance             string               `json:"instance,omitempty"`
+	FeatureOperationName FeatureOperationName `json:"featureOperationName"`
+	Payload              interface{}          `json:"payload,omitempty"`
+}
+
+// GetEntityId returns LockFeatureControlRequest.EntityId, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetEntityId() string { return v.EntityId }
+
+// GetEndpointId returns LockFeatureControlRequest.EndpointId, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetEndpointId() string { return v.EndpointId }
+
+// GetFeatureName returns LockFeatureControlRequest.FeatureName, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetFeatureName() FeatureName { return v.FeatureName }
+
+// GetInstance returns LockFeatureControlRequest.Instance, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetInstance() string { return v.Instance }
+
+// GetFeatureOperationName returns LockFeatureControlRequest.FeatureOperationName, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetFeatureOperationName() FeatureOperationName {
+	return v.FeatureOperationName
+}
+
+// GetPayload returns LockFeatureControlRequest.Payload, and is useful for accessing the field via an interface.
+func (v *LockFeatureControlRequest) GetPayload() interface{} { return v.Payload }
+
 type LockStateValue string
 
 const (
@@ -10071,6 +10100,15 @@ func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatur
 	return v.SessionDomain
 }
 
+type SetLockFeatureInput struct {
+	FeatureControlRequests []LockFeatureControlRequest `json:"featureControlRequests"`
+}
+
+// GetFeatureControlRequests returns SetLockFeatureInput.FeatureControlRequests, and is useful for accessing the field via an interface.
+func (v *SetLockFeatureInput) GetFeatureControlRequests() []LockFeatureControlRequest {
+	return v.FeatureControlRequests
+}
+
 // SetLockFeatureResponse is returned by SetLockFeature on success.
 type SetLockFeatureResponse struct {
 	SetEndpointFeatures SetLockFeatureSetEndpointFeaturesSetEndpointFeaturesResponse `json:"setEndpointFeatures"`
@@ -10425,15 +10463,11 @@ func (v *GraphQLSetEndpointFeaturesInput) GetInput() SetEndpointFeaturesInput { 
 
 // __SetLockFeatureInput is used internally by genqlient
 type GraphQLSetLockFeatureInput struct {
-	EndpointId string               `json:"endpointId"`
-	Operation  FeatureOperationName `json:"operation"`
+	Input SetLockFeatureInput `json:"input"`
 }
 
-// GetEndpointId returns __SetLockFeatureInput.EndpointId, and is useful for accessing the field via an interface.
-func (v *GraphQLSetLockFeatureInput) GetEndpointId() string { return v.EndpointId }
-
-// GetOperation returns __SetLockFeatureInput.Operation, and is useful for accessing the field via an interface.
-func (v *GraphQLSetLockFeatureInput) GetOperation() FeatureOperationName { return v.Operation }
+// GetInput returns __SetLockFeatureInput.Input, and is useful for accessing the field via an interface.
+func (v *GraphQLSetLockFeatureInput) GetInput() SetLockFeatureInput { return v.Input }
 
 // __SubscribeInput is used internally by genqlient
 type GraphQLSubscribeInput struct {
