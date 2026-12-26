@@ -71,12 +71,12 @@ func (c *Session) Control(
 		return c.controlThermostat(ctx, req)
 	default:
 		return &alexaapimodels.ControlResponse{
-				Errors: []alexaapimodels.FeatureControlError{
-					{Message: fmt.Sprintf("unknown namespace: %s", req.Namespace)},
-				},
-			}, &alexaapimodels.BadRequestError{
-				Message: fmt.Sprintf("unknown namespace: %s", req.Namespace),
-			}
+			Errors: []alexaapimodels.FeatureControlError{
+				{Message: fmt.Sprintf("unknown namespace: %s", req.Namespace)},
+			},
+		}, &alexaapimodels.BadRequestError{
+			Message: fmt.Sprintf("unknown namespace: %s", req.Namespace),
+		}
 	}
 }
 
@@ -666,7 +666,7 @@ func (c *Session) controlAction(
 		BaseFeatureRequest: alexamodels.BaseFeatureRequest{
 			EndpointID: req.Target.GetEndpointId(),
 			EntityID:   "",
-			Instance:   "",
+			Instance:   req.Instance,
 		},
 		Action: payload.Action,
 		Params: payload.Params,

@@ -213,6 +213,18 @@ types:
     evidence:
       - "pkg/alexa/client_control.go#volumeRequestFromControl"
   - file: pkg/alexaapimodels/endpoints.go
+    name: ActionConfig
+    classification: semantic
+    reason: "ActionConfig: action IDs and states attached to a converted action feature."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertActionConfig"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: ActionOption
+    classification: semantic
+    reason: "ActionOption: action ID with every label the provider returned for it."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertActionConfig"
+  - file: pkg/alexaapimodels/endpoints.go
     name: DisplayCategories
     classification: semantic
     reason: "DisplayCategories: normalized primary and secondary device categories exposed on an endpoint."
@@ -235,7 +247,7 @@ types:
     classification: semantic
     reason: "FeatureConfig: public configuration for a feature after generated GraphQL state conversion."
     evidence:
-      - "pkg/alexa/client_enumeration.go#convertFeatureConfigWithStates"
+      - "pkg/alexa/feature_config.go#convertFeatureConfig"
   - file: pkg/alexaapimodels/endpoints.go
     name: FeatureOperation
     classification: semantic
@@ -248,6 +260,24 @@ types:
     reason: "FeatureProperty: state and error value attached to a public feature property."
     evidence:
       - "pkg/alexa/client_enumeration.go#mergeEndpointWithStates"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: FeatureSemantics
+    classification: semantic
+    reason: "FeatureSemantics: manufacturer meanings for a feature's commands and values."
+    evidence:
+      - "pkg/alexa/legacy_capabilities.go#legacySemantics"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: ModeConfig
+    classification: semantic
+    reason: "ModeConfig: accepted mode values and labels attached to a converted feature."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertModeConfig"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: ModeOption
+    classification: semantic
+    reason: "ModeOption: accepted mode value with every label the provider returned for it."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertModeConfig"
   - file: pkg/alexaapimodels/endpoints.go
     name: NameValue
     classification: semantic
@@ -265,13 +295,13 @@ types:
     classification: semantic
     reason: "RangeConfig: range-specific configuration attached to a converted feature."
     evidence:
-      - "pkg/alexa/client_enumeration.go#convertFeatureConfigWithStates"
+      - "pkg/alexa/feature_config.go#convertRangeConfig"
   - file: pkg/alexaapimodels/endpoints.go
     name: RangePreset
     classification: semantic
     reason: "RangePreset: named range preset converted from endpoint capability data."
     evidence:
-      - "pkg/alexa/client_enumeration.go#convertRangePresetsWithStates"
+      - "pkg/alexa/feature_config.go#convertRangePreset"
   - file: pkg/alexaapimodels/endpoints.go
     name: RangeValueState
     classification: semantic
@@ -279,11 +309,41 @@ types:
     evidence:
       - "pkg/alexa/client_enumeration.go#extractRangeStateValue"
   - file: pkg/alexaapimodels/endpoints.go
+    name: SecurityPanelConfig
+    classification: semantic
+    reason: "SecurityPanelConfig: accepted arm states attached to a converted security panel feature."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertSecurityPanelConfig"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: SemanticAction
+    classification: semantic
+    reason: "SemanticAction: shared action names, such as Alexa.Actions.Open, and the command that performs them."
+    evidence:
+      - "pkg/alexa/legacy_capabilities.go#legacySemantics"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: SemanticRange
+    classification: semantic
+    reason: "SemanticRange: inclusive bounds of a semantic state."
+    evidence:
+      - "pkg/alexa/legacy_capabilities.go#legacySemantics"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: SemanticState
+    classification: semantic
+    reason: "SemanticState: shared state names, such as Alexa.States.Closed, and the values that mean them."
+    evidence:
+      - "pkg/alexa/legacy_capabilities.go#legacySemantics"
+  - file: pkg/alexaapimodels/endpoints.go
     name: SupportedRange
     classification: semantic
     reason: "SupportedRange: minimum, maximum, and precision metadata for a supported range feature."
     evidence:
-      - "pkg/alexa/client_enumeration.go#convertFeatureConfigWithStates"
+      - "pkg/alexa/feature_config.go#convertRangeConfig"
+  - file: pkg/alexaapimodels/endpoints.go
+    name: ToggleConfig
+    classification: semantic
+    reason: "ToggleConfig: label attached to a converted toggle feature."
+    evidence:
+      - "pkg/alexa/feature_config.go#convertFeatureConfig"
   - file: pkg/alexaapimodels/endpoints.go
     name: UnifiedEndpointListResponse
     classification: semantic

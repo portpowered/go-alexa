@@ -1,0 +1,323 @@
+{
+  "synthetic-blind-legacy-only": [
+    {
+      "name": "range",
+      "instance": "Blind.Level",
+      "config": {
+        "range": {
+          "unitOfMeasure": {
+            "value": "Alexa.Unit.Percent",
+            "type": "ASSET"
+          },
+          "supportedRange": {
+            "minimumValue": 0,
+            "maximumValue": 100,
+            "precision": 5
+          },
+          "presets": [
+            {
+              "rangeValue": 100,
+              "friendlyName": {
+                "value": "Alexa.Value.Open",
+                "type": "ASSET"
+              }
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setRangeValue"
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Close"
+            ],
+            "directive": "SetRangeValue",
+            "payload": {
+              "rangeValue": 0
+            }
+          }
+        ],
+        "states": [
+          {
+            "states": [
+              "Alexa.States.Closed"
+            ],
+            "value": 0
+          },
+          {
+            "states": [
+              "Alexa.States.Open"
+            ],
+            "between": {
+              "minimumValue": 1,
+              "maximumValue": 100
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "synthetic-fan": [
+    {
+      "name": "toggle",
+      "instance": "Nest.Fan.Toggle",
+      "config": {
+        "toggle": {
+          "friendlyName": {
+            "value": "Fan",
+            "type": "PLAIN"
+          }
+        }
+      },
+      "operations": [
+        {
+          "name": "turnOn"
+        },
+        {
+          "name": "turnOff"
+        }
+      ]
+    }
+  ],
+  "synthetic-garage-configured": [
+    {
+      "name": "mode",
+      "instance": "GarageDoor.Position",
+      "config": {
+        "mode": {
+          "friendlyName": {
+            "value": "Door",
+            "type": "PLAIN"
+          },
+          "options": [
+            {
+              "value": "Position.Up",
+              "friendlyNames": [
+                {
+                  "value": "Offen",
+                  "type": "PLAIN"
+                },
+                {
+                  "value": "Alexa.Value.Open",
+                  "type": "ASSET"
+                },
+                {
+                  "value": "Open",
+                  "type": "PLAIN"
+                }
+              ]
+            },
+            {
+              "value": "Position.Down",
+              "friendlyNames": [
+                {
+                  "value": "Alexa.Value.Close",
+                  "type": "ASSET"
+                },
+                {
+                  "value": "Closed",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        },
+        {
+          "name": "adjustMode"
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Close",
+              "Alexa.Actions.Lower"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Down"
+            }
+          },
+          {
+            "actions": [
+              "Alexa.Actions.Open",
+              "Alexa.Actions.Raise"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Up"
+            }
+          }
+        ],
+        "states": [
+          {
+            "states": [
+              "Alexa.States.Closed"
+            ],
+            "value": "Position.Down"
+          },
+          {
+            "states": [
+              "Alexa.States.Open"
+            ],
+            "value": "Position.Up"
+          }
+        ]
+      }
+    }
+  ],
+  "synthetic-garage-legacy-only": [
+    {
+      "name": "mode",
+      "instance": "GarageDoor.Position",
+      "config": {
+        "mode": {
+          "options": [
+            {
+              "value": "Position.Up",
+              "friendlyNames": [
+                {
+                  "value": "Alexa.Value.Open",
+                  "type": "ASSET"
+                },
+                {
+                  "value": "Open",
+                  "type": "PLAIN"
+                }
+              ]
+            },
+            {
+              "value": "Position.Down",
+              "friendlyNames": [
+                {
+                  "value": "Alexa.Value.Close",
+                  "type": "ASSET"
+                },
+                {
+                  "value": "Closed",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setMode",
+          "verificationRequired": true
+        },
+        {
+          "name": "adjustMode"
+        }
+      ],
+      "semantics": {
+        "actions": [
+          {
+            "actions": [
+              "Alexa.Actions.Close",
+              "Alexa.Actions.Lower"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Down"
+            }
+          },
+          {
+            "actions": [
+              "Alexa.Actions.Open",
+              "Alexa.Actions.Raise"
+            ],
+            "directive": "SetMode",
+            "payload": {
+              "mode": "Position.Up"
+            }
+          }
+        ],
+        "states": [
+          {
+            "states": [
+              "Alexa.States.Closed"
+            ],
+            "value": "Position.Down"
+          },
+          {
+            "states": [
+              "Alexa.States.Open"
+            ],
+            "value": "Position.Up"
+          }
+        ]
+      }
+    }
+  ],
+  "synthetic-panel": [
+    {
+      "name": "securityPanel",
+      "config": {
+        "securityPanel": {
+          "supportedArmStates": [
+            "ARMED_AWAY",
+            "DISARMED"
+          ]
+        }
+      }
+    }
+  ],
+  "synthetic-unreadable": [
+    {
+      "name": "mode",
+      "instance": "Broken.Mode",
+      "operations": [
+        {
+          "name": "setMode"
+        }
+      ]
+    },
+    {
+      "name": "range",
+      "instance": "Broken.Range"
+    }
+  ],
+  "synthetic-vacuum": [
+    {
+      "name": "action",
+      "instance": "Robot.Clean",
+      "config": {
+        "action": {
+          "supportedStates": [
+            "START",
+            "PAUSE"
+          ],
+          "actions": [
+            {
+              "id": "clean",
+              "friendlyNames": [
+                {
+                  "value": "Clean",
+                  "type": "PLAIN"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "performAction"
+        }
+      ]
+    }
+  ]
+}

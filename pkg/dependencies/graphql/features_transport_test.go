@@ -319,7 +319,7 @@ func rangeAndToggleFeatureCases(base alexamodels.BaseFeatureRequest) []featureCo
 			name:      "toggle on",
 			feature:   string(FeatureNameToggle),
 			operation: string(FeatureOperationNameTurnon),
-			payload:   map[string]any{"toggleState": "ON"},
+			payload:   nil,
 			call: func(client *Client) error {
 				_, err := client.ControlToggleFeature(
 					context.Background(),
@@ -333,7 +333,7 @@ func rangeAndToggleFeatureCases(base alexamodels.BaseFeatureRequest) []featureCo
 			name:      "toggle off",
 			feature:   string(FeatureNameToggle),
 			operation: string(FeatureOperationNameTurnoff),
-			payload:   map[string]any{"toggleState": "OFF"},
+			payload:   nil,
 			call: func(client *Client) error {
 				_, err := client.ControlToggleFeature(
 					context.Background(),

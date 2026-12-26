@@ -1,0 +1,92 @@
+[
+  {
+    "source": "synthetic",
+    "operation": "Endpoints",
+    "request": {
+      "method": "POST",
+      "origin": "https://graphql.synthetic.test",
+      "escaped_path": "/nexus/v1/graphql",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer synthetic-graphql-token"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"operationName\":\"Endpoints\",\"query\":\"query Endpoints ($input: EndpointsQueryParams!) { endpoints(endpointsQueryParams: $input) { items { id endpointId friendlyName creationTime isEnabled enablement dmsIdentifier { deviceType dsn } description { type value { text locale } } manufacturer { type value { text locale } } friendlyNameObject { type } model { type value { text locale } } serialNumber { type value { text locale } } associatedUnits { id } displayCategories { all { isCustomerSpecified isDiscovered sources value } primary { isCustomerSpecified isDiscovered sources value } } features { name instance configuration { __typename ... on ThermostatConfiguration { supportedModes } ... on ModeConfiguration { order friendlyName { type value { text locale } } modeOptions { value modeResources { friendlyName { type value { text locale } } } } } ... on ToggleConfiguration { friendlyName { type value { text locale } } } ... on RangeConfiguration { friendlyName { type value { text locale } } supportedRange { minimumValue maximumValue precision } unitOfMeasure { type value { text locale } } presets { rangeValue presetResources { friendlyName { type value { text locale } } } } } ... on SecurityPanelConfiguration { supportedArmStates { value } supportedAuthorizationTypes { type } } ... on StatusCodeConfiguration { supportedCodes { code descriptions { primary { type value { text locale } } } } } ... on ActionConfiguration { action { supportedStates categoryLabel { friendlyNames { type value { text locale } } } supportedActions { id friendlyNames { type value { text locale } } } } target { categoryLabel { friendlyNames { type value { text locale } } } supportedTargets { id friendlyNames { type value { text locale } } } } } ... on SecurityPanelAlertConfiguration { alerts { defaultPlaylistId type } assets { id url } playlists { id playOrder { assetId loopCount loopPauseInMilliseconds } } } } semantics { __typename ... on StatusCodeSemantics { codeToStatusesMappings { code statuses } } } featureOperations { name verificationsRequired { type } } operations { name verificationsRequired { type } } } operations { name } legacyAppliance { applianceId applianceTypes endpointTypeId friendlyName friendlyDescription manufacturerName connectedVia modelName entityId actions mergedApplianceIds capabilities applianceNetworkState version isEnabled customerDefinedDeviceType customerPreference alexaDeviceIdentifierList aliases driverIdentity additionalApplianceDetails isConsentRequired applianceKey appliancePairs deduplicatedPairs entityPairs deduplicatedAliasesByEntityId relations } } } }\",\"variables\":{\"input\":{\"featureLatencyTolerance\":\"LOW\",\"filters\":null,\"includeHouseholdDevices\":false,\"paginationParams\":{\"disablePagination\":true,\"nextToken\":\"\",\"pageSize\":50}}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"data\":{\"endpoints\":{\"items\":[{\"id\":\"synthetic-garage-configured\",\"endpointId\":\"synthetic-garage-configured\",\"friendlyName\":\"synthetic-garage-configured\",\"displayCategories\":{\"primary\":{\"value\":\"GARAGE_DOOR\"}},\"features\":[{\"name\":\"mode\",\"instance\":\"GarageDoor.Position\",\"configuration\":{\"__typename\":\"ModeConfiguration\",\"order\":\"UNORDERED\",\"friendlyName\":{\"type\":\"PLAIN\",\"value\":{\"text\":\"Door\",\"locale\":\"en-US\"}},\"modeOptions\":[{\"value\":\"Position.Up\",\"modeResources\":{\"friendlyName\":{\"type\":\"PLAIN\",\"value\":{\"text\":\"Offen\",\"locale\":\"en-US\"}}}},{\"value\":\"Position.Down\",\"modeResources\":null},null]},\"operations\":[{\"name\":\"setMode\",\"verificationsRequired\":[{\"type\":\"CONFIRMATION\"}]},{\"name\":\"adjustMode\",\"verificationsRequired\":[]}]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-garage-configured\",\"capabilities\":[{\"interfaceName\":\"Alexa.ModeController\",\"type\":\"AlexaInterface\",\"version\":\"3\",\"instance\":\"GarageDoor.Position\",\"configuration\":{\"ordered\":false,\"supportedModes\":[{\"value\":\"Position.Up\",\"modeResources\":{\"friendlyNames\":[{\"@type\":\"text\",\"value\":{\"text\":\"Open\",\"locale\":\"en-US\"}},{\"@type\":\"asset\",\"value\":{\"assetId\":\"Alexa.Value.Open\"}}]}},{\"value\":\"Position.Down\",\"modeResources\":{\"friendlyNames\":[{\"@type\":\"asset\",\"value\":{\"assetId\":\"Alexa.Value.Close\"}},{\"@type\":\"text\",\"value\":{\"text\":\"Closed\",\"locale\":\"en-US\"}}]}}]},\"semantics\":{\"actionMappings\":[{\"@type\":\"ActionsToDirective\",\"actions\":[\"Alexa.Actions.Close\",\"Alexa.Actions.Lower\"],\"directive\":{\"name\":\"SetMode\",\"payload\":{\"mode\":\"Position.Down\"}}},{\"@type\":\"ActionsToDirective\",\"actions\":[\"Alexa.Actions.Open\",\"Alexa.Actions.Raise\"],\"directive\":{\"name\":\"SetMode\",\"payload\":{\"mode\":\"Position.Up\"}}}],\"stateMappings\":[{\"@type\":\"StatesToValue\",\"states\":[\"Alexa.States.Closed\"],\"value\":\"Position.Down\"},{\"@type\":\"StatesToValue\",\"states\":[\"Alexa.States.Open\"],\"value\":\"Position.Up\"}]}}]}},{\"id\":\"synthetic-garage-legacy-only\",\"endpointId\":\"synthetic-garage-legacy-only\",\"friendlyName\":\"synthetic-garage-legacy-only\",\"displayCategories\":{\"primary\":{\"value\":\"GARAGE_DOOR\"}},\"features\":[{\"name\":\"mode\",\"instance\":\"GarageDoor.Position\",\"configuration\":null,\"operations\":[{\"name\":\"setMode\",\"verificationsRequired\":[]},{\"name\":\"adjustMode\",\"verificationsRequired\":[]}]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-garage-legacy-only\",\"capabilities\":[{\"interfaceName\":\"Alexa.ModeController\",\"type\":\"AlexaInterface\",\"version\":\"3\",\"instance\":\"GarageDoor.Position\",\"configuration\":{\"ordered\":false,\"supportedModes\":[{\"value\":\"Position.Up\",\"modeResources\":{\"friendlyNames\":[{\"@type\":\"text\",\"value\":{\"text\":\"Open\",\"locale\":\"en-US\"}},{\"@type\":\"asset\",\"value\":{\"assetId\":\"Alexa.Value.Open\"}}]}},{\"value\":\"Position.Down\",\"modeResources\":{\"friendlyNames\":[{\"@type\":\"asset\",\"value\":{\"assetId\":\"Alexa.Value.Close\"}},{\"@type\":\"text\",\"value\":{\"text\":\"Closed\",\"locale\":\"en-US\"}}]}}]},\"semantics\":{\"actionMappings\":[{\"@type\":\"ActionsToDirective\",\"actions\":[\"Alexa.Actions.Close\",\"Alexa.Actions.Lower\"],\"directive\":{\"name\":\"SetMode\",\"payload\":{\"mode\":\"Position.Down\"}}},{\"@type\":\"ActionsToDirective\",\"actions\":[\"Alexa.Actions.Open\",\"Alexa.Actions.Raise\"],\"directive\":{\"name\":\"SetMode\",\"payload\":{\"mode\":\"Position.Up\"}}}],\"stateMappings\":[{\"@type\":\"StatesToValue\",\"states\":[\"Alexa.States.Closed\"],\"value\":\"Position.Down\"},{\"@type\":\"StatesToValue\",\"states\":[\"Alexa.States.Open\"],\"value\":\"Position.Up\"}]},\"verificationsRequired\":[{\"directive\":\"SetMode\",\"methods\":[{\"@type\":\"Confirmation\"}]}]}]}},{\"id\":\"synthetic-blind-legacy-only\",\"endpointId\":\"synthetic-blind-legacy-only\",\"friendlyName\":\"synthetic-blind-legacy-only\",\"displayCategories\":{\"primary\":{\"value\":\"INTERIOR_BLIND\"}},\"features\":[{\"name\":\"range\",\"instance\":\"Blind.Level\",\"configuration\":null,\"operations\":[{\"name\":\"setRangeValue\",\"verificationsRequired\":[]}]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-blind-legacy-only\",\"capabilities\":[{\"interfaceName\":\"Alexa.RangeController\",\"instance\":\"Blind.Level\",\"configuration\":{\"supportedRange\":{\"minimumValue\":0,\"maximumValue\":100,\"precision\":5},\"unitOfMeasure\":\"Alexa.Unit.Percent\",\"presets\":[{\"rangeValue\":100,\"presetResources\":{\"friendlyNames\":[{\"@type\":\"text\",\"value\":{\"text\":\"Up\",\"locale\":\"en-US\"}},{\"@type\":\"asset\",\"value\":{\"assetId\":\"Alexa.Value.Open\"}}]}}]},\"semantics\":{\"actionMappings\":[{\"@type\":\"ActionsToDirective\",\"actions\":[\"Alexa.Actions.Close\"],\"directive\":{\"name\":\"SetRangeValue\",\"payload\":{\"rangeValue\":0}}}],\"stateMappings\":[{\"@type\":\"StatesToValue\",\"states\":[\"Alexa.States.Closed\"],\"value\":0},{\"@type\":\"StatesToRange\",\"states\":[\"Alexa.States.Open\"],\"range\":{\"minimumValue\":1,\"maximumValue\":100}}]}}]}},{\"id\":\"synthetic-vacuum\",\"endpointId\":\"synthetic-vacuum\",\"friendlyName\":\"synthetic-vacuum\",\"displayCategories\":{\"primary\":{\"value\":\"VACUUM_CLEANER\"}},\"features\":[{\"name\":\"action\",\"instance\":\"Robot.Clean\",\"configuration\":{\"__typename\":\"ActionConfiguration\",\"action\":{\"supportedStates\":[\"START\",\"PAUSE\",null],\"categoryLabel\":{\"friendlyNames\":[{\"type\":\"PLAIN\",\"value\":{\"text\":\"Clean\",\"locale\":\"en-US\"}}]},\"supportedActions\":[{\"id\":\"clean\",\"friendlyNames\":[{\"type\":\"PLAIN\",\"value\":{\"text\":\"Clean\",\"locale\":\"en-US\"}},null]},null]},\"target\":{\"categoryLabel\":{\"friendlyNames\":[{\"type\":\"PLAIN\",\"value\":{\"text\":\"Room\",\"locale\":\"en-US\"}}]},\"supportedTargets\":[{\"id\":\"room-1\",\"friendlyNames\":[{\"type\":\"PLAIN\",\"value\":{\"text\":\"Synthetic customer room\",\"locale\":\"en-US\"}}]}]}},\"operations\":[{\"name\":\"performAction\",\"verificationsRequired\":[]}]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-vacuum\",\"capabilities\":[]}},{\"id\":\"synthetic-fan\",\"endpointId\":\"synthetic-fan\",\"friendlyName\":\"synthetic-fan\",\"displayCategories\":{\"primary\":{\"value\":\"FAN\"}},\"features\":[{\"name\":\"toggle\",\"instance\":\"Nest.Fan.Toggle\",\"configuration\":{\"__typename\":\"ToggleConfiguration\",\"friendlyName\":{\"type\":\"PLAIN\",\"value\":{\"text\":\"Fan\",\"locale\":\"en-US\"}}},\"operations\":[{\"name\":\"turnOn\",\"verificationsRequired\":[]},{\"name\":\"turnOff\",\"verificationsRequired\":[]}]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-fan\",\"capabilities\":[]}},{\"id\":\"synthetic-panel\",\"endpointId\":\"synthetic-panel\",\"friendlyName\":\"synthetic-panel\",\"displayCategories\":{\"primary\":{\"value\":\"SECURITY_PANEL\"}},\"features\":[{\"name\":\"securityPanel\",\"configuration\":null,\"operations\":[]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-panel\",\"capabilities\":[{\"interfaceName\":\"Alexa.SecurityPanelController\",\"configuration\":{\"supportedArmStates\":[{\"value\":\"ARMED_AWAY\"},{\"value\":\"DISARMED\"}]}}]}},{\"id\":\"synthetic-unreadable\",\"endpointId\":\"synthetic-unreadable\",\"friendlyName\":\"synthetic-unreadable\",\"displayCategories\":{\"primary\":{\"value\":\"OTHER\"}},\"features\":[{\"name\":\"mode\",\"instance\":\"Broken.Mode\",\"configuration\":null,\"operations\":[{\"name\":\"setMode\",\"verificationsRequired\":[]}]},{\"name\":\"range\",\"instance\":\"Broken.Range\",\"configuration\":null,\"operations\":[]}],\"legacyAppliance\":{\"applianceId\":\"synthetic-unreadable\",\"capabilities\":[{\"interfaceName\":\"Alexa.ModeController\",\"type\":\"AlexaInterface\",\"version\":\"3\",\"instance\":\"Broken.Mode\",\"configuration\":{\"ordered\":false,\"supportedModes\":\"not a list\"},\"semantics\":{\"actionMappings\":7}},{\"interfaceName\":\"Alexa.RangeController\",\"instance\":\"Broken.Range\",\"configuration\":{\"unitOfMeasure\":\"Alexa.Unit.Percent\"}},{\"interfaceName\":9},\"text\",null]}}]}}}"
+    }
+  },
+  {
+    "source": "synthetic",
+    "operation": "ListEndpoints",
+    "request": {
+      "method": "POST",
+      "origin": "https://graphql.synthetic.test",
+      "escaped_path": "/nexus/v1/graphql",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer synthetic-graphql-token"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"operationName\":\"ListEndpoints\",\"query\":\"query ListEndpoints ($input: ListEndpointsInput!) { listEndpoints(listEndpointsInput: $input) { endpoints { id endpointId parentComponent { id friendlyNameObject { type value { text locale } } } childComponents { id friendlyNameObject { type value { text locale } } } dmsIdentifier { deviceType dsn } description { type value { text locale } } manufacturer { type value { text locale } } friendlyName friendlyNameObject { type value { text locale } } model { type value { text locale } } serialNumber { type value { text locale } } softwareVersion { type value { text locale } } creationTime associatedUnits { id } alexaEnabledMetadata { category iconId isVisible capabilities } displayCategories { all { value sources } primary { value sources } } enablement connections { type macAddress bleMeshDeviceUuid } features { name instance configuration { __typename ... on RangeConfiguration { friendlyName { type value { text locale } } supportedRange { minimumValue maximumValue precision } unitOfMeasure { type value { text locale } } presets { rangeValue presetResources { friendlyName { type value { text locale } } } } } } operations { name verificationsRequired { type } } } operations { name } endpointReports { reporter { id namespace skillStage } } } paginationInfo { totalCount nextToken } completeResult } }\",\"variables\":{\"input\":{\"displayCategory\":\"AIR_QUALITY_MONITOR\",\"filterExpressions\":null,\"paginationParams\":{\"disablePagination\":true,\"nextToken\":\"\",\"pageSize\":50}}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"data\":{\"listEndpoints\":{\"endpoints\":[],\"completeResult\":true,\"paginationInfo\":{\"totalCount\":0,\"nextToken\":\"\"}}}}"
+    }
+  },
+  {
+    "source": "synthetic",
+    "operation": "listFirstPartyDevices",
+    "request": {
+      "method": "GET",
+      "origin": "https://web.synthetic.test",
+      "escaped_path": "/api/devices-v2/device",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer synthetic-graphql-token"
+        ]
+      },
+      "body": ""
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"devices\":[]}"
+    }
+  }
+]
