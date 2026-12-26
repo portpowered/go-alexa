@@ -81,6 +81,23 @@ type PowerLevelControlRequest struct {
 	SetPowerLevel bool `json:"setPowerLevel,omitempty"`
 }
 
+// RTCSessionDisconnectControlRequest defines model for RTCSessionDisconnectControlRequest.
+type RTCSessionDisconnectControlRequest struct {
+	BaseFeatureRequest
+
+	SessionDomain string `json:"sessionDomain,omitempty"`
+	SessionId     string `json:"sessionId"`
+}
+
+// RTCSessionOfferControlRequest defines model for RTCSessionOfferControlRequest.
+type RTCSessionOfferControlRequest struct {
+	BaseFeatureRequest
+
+	Sdp           string `json:"sdp"`
+	SessionDomain string `json:"sessionDomain,omitempty"`
+	SessionId     string `json:"sessionId"`
+}
+
 // RangeControlRequest defines model for RangeControlRequest.
 type RangeControlRequest struct {
 	BaseFeatureRequest

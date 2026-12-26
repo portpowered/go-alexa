@@ -40,18 +40,30 @@ func indexLegacyCapabilities(capabilities []interface{}) legacyCapabilities {
 		instance, _ := payload.AdditionalProperties["instance"].(string)
 		identity := featureIdentity(alexaapimodels.Feature{Name: name, Instance: instance})
 
-		// An instance can be described twice. A bare entry must not replace a full one.
+		// An instance can be described twice. Members of the later entry win, but
+		// one that the later entry lacks is kept.
 		_, repeated := index[identity]
-		configuration, _ := payload.AdditionalProperties["configuration"].(map[string]interface{})
-
-		if repeated && len(configuration) == 0 {
+		if repeated && payload.AdditionalProperties == nil {
 			continue
+		}
+
+		for member, value := range index[identity].AdditionalProperties {
+			if isEmptyMember(payload.AdditionalProperties[member]) {
+				payload.AdditionalProperties[member] = value
+			}
 		}
 
 		index[identity] = payload
 	}
 
 	return index
+}
+
+func isEmptyMember(value interface{}) bool {
+	members, _ := value.(map[string]interface{})
+	entries, _ := value.([]interface{})
+
+	return value == nil || (members != nil && len(members) == 0) || (entries != nil && len(entries) == 0)
 }
 
 func (c legacyCapabilities) enrichAll(features []alexaapimodels.Feature) {
@@ -91,8 +103,6 @@ func (c legacyCapabilities) enrich(feature *alexaapimodels.Feature) {
 	}
 
 	feature.Semantics = legacySemantics(payload.AdditionalProperties["semantics"])
-	// Default operations are shared between endpoints, so mark a copy.
-	feature.Operations = slices.Clone(feature.Operations)
 	markVerifications(feature.Operations, payload.AdditionalProperties["verificationsRequired"])
 }
 
@@ -133,8 +143,9 @@ func enrichModes(config *alexaapimodels.FeatureConfig, configuration interface{}
 		return
 	}
 
+	ordered, _ := legacy.Ordered.(bool)
+
 	if config.Mode == nil || len(config.Mode.Options) == 0 {
-		ordered, _ := legacy.Ordered.(bool)
 		mode := &alexaapimodels.ModeConfig{Ordered: ordered, Options: options}
 
 		if config.Mode != nil {
@@ -146,6 +157,8 @@ func enrichModes(config *alexaapimodels.FeatureConfig, configuration interface{}
 
 		return
 	}
+
+	config.Mode.Ordered = config.Mode.Ordered || ordered
 
 	for i := range config.Mode.Options {
 		option := &config.Mode.Options[i]

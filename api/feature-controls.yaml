@@ -271,3 +271,39 @@ components:
       x-extensible-enum: ['ON', 'OFF']
       example: "ON"
       x-example-evidence: synthetic
+    RTCSignalingMessage:
+      type: object
+      additionalProperties: false
+      required: [format, value]
+      description: One side of a WebRTC negotiation. SDP is the only known format.
+      properties:
+        format: {type: string}
+        value: {type: string}
+      example:
+        format: SDP
+        value: "v=0"
+      x-example-evidence: synthetic
+    RTCSessionOfferPayload:
+      type: object
+      additionalProperties: false
+      required: [sessionId, offer]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        offer: {$ref: '#/components/schemas/RTCSignalingMessage'}
+      example:
+        sessionId: 00000000-0000-4000-8000-000000000000
+        offer:
+          format: SDP
+          value: "v=0"
+      x-example-evidence: synthetic
+    RTCSessionDisconnectPayload:
+      type: object
+      additionalProperties: false
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+      example:
+        sessionId: 00000000-0000-4000-8000-000000000000
+      x-example-evidence: synthetic

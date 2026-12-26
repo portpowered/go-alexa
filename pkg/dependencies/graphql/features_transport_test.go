@@ -701,6 +701,16 @@ func TestFeatureControlMethodsRejectMissingSetOrDeltaValues(t *testing.T) {
 
 			return err
 		}},
+		{name: "session offer", call: func() error {
+			_, err := client.OfferRTCSession(context.Background(), new(alexamodels.RTCSessionOfferControlRequest))
+
+			return err
+		}},
+		{name: "session disconnect", call: func() error {
+			_, err := client.DisconnectRTCSession(context.Background(), new(alexamodels.RTCSessionDisconnectControlRequest))
+
+			return err
+		}},
 		{name: "thermostat", call: func() error {
 			_, err := client.ControlThermostatFeature(context.Background(), new(alexamodels.ThermostatControlRequest))
 

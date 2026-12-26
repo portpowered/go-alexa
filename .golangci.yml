@@ -75,8 +75,8 @@ linters:
     # generated-file filtering keeps provider wire definitions out of lint diagnostics.
     rules:
       # Genqlient embeds long schema paths in generated GraphQL type names.
-      - path: ^pkg/alexa/(client_enumeration|feature_config)\.go$
-        source: graphql\.[A-Za-z0-9_]{80,}
+      - path: ^pkg/(alexa/(client_enumeration|feature_config)|dependencies/graphql/response_converter)\.go$
+        source: (graphql\.|= )[A-Za-z0-9_]{80,}
         linters:
           - lll
       # Paired transport fixtures contain exact provider-shaped JSON payloads.

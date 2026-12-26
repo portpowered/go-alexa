@@ -4,6 +4,11 @@ import (
 	"github.com/portpowered/go-alexa/pkg/alexaapimodels"
 )
 
+type (
+	featureResponsePayload            = SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload
+	answerGeneratedForSessionResponse = SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse
+)
+
 // ConvertToFeatureControlResponse converts a GraphQL SetEndpointFeaturesResponse to alexaapimodels format.
 func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alexaapimodels.FeatureControlResponse {
 	if gqlResp == nil {
@@ -18,13 +23,6 @@ func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alex
 	// Convert feature control responses
 	setEndpointFeatures := gqlResp.GetSetEndpointFeatures()
 	for _, resp := range setEndpointFeatures.GetFeatureControlResponses() {
-		// Convert response payload to interface{} for unified format
-		var responsePayload interface{}
-		if respPayload := resp.GetResponsePayload(); respPayload != nil {
-			// The response payload is a complex type, we'll convert it to a generic interface
-			responsePayload = respPayload
-		}
-
 		item := alexaapimodels.FeatureControlResponseItem{
 			EndpointID:           resp.GetEndpointId(),
 			FeatureName:          string(resp.GetFeatureName()),
@@ -32,7 +30,7 @@ func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alex
 			FeatureOperationName: string(resp.GetFeatureOperationName()),
 			Payload:              resp.GetPayload(),
 			Code:                 resp.GetCode(),
-			ResponsePayload:      responsePayload,
+			ResponsePayload:      convertResponsePayload(resp.GetResponsePayload()),
 		}
 		response.FeatureControlResponses = append(response.FeatureControlResponses, item)
 	}
@@ -52,6 +50,24 @@ func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alex
 	}
 
 	return response
+}
+
+// convertResponsePayload gives a camera's answer a public type. Other payloads
+// keep their generated type.
+func convertResponsePayload(payload featureResponsePayload) interface{} {
+	switch response := payload.(type) {
+	case nil:
+		return nil
+	case *answerGeneratedForSessionResponse:
+		return &alexaapimodels.RTCSessionAnswer{
+			SessionID:     response.SessionId,
+			SessionDomain: response.SessionDomain,
+			Format:        response.Answer.Format,
+			SDP:           response.Answer.Value,
+		}
+	default:
+		return payload
+	}
 }
 
 // ConvertQualityOfServiceRequest converts alexaapimodels.QualityOfServiceRequest to graphql.EndpointQualityOfServiceInput.

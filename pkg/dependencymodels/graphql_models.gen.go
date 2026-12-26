@@ -2215,6 +2215,7 @@ const (
 	FeatureNameToggle            FeatureName = "toggle"
 	FeatureNameFabricmanagement  FeatureName = "fabricManagement"
 	FeatureNameAction            FeatureName = "action"
+	FeatureNameRtcsession        FeatureName = "rtcSession"
 )
 
 var AllFeatureName = []FeatureName{
@@ -2237,6 +2238,7 @@ var AllFeatureName = []FeatureName{
 	FeatureNameToggle,
 	FeatureNameFabricmanagement,
 	FeatureNameAction,
+	FeatureNameRtcsession,
 }
 
 type FeatureOperationName string
@@ -2269,6 +2271,8 @@ const (
 	FeatureOperationNamePerformaction                  FeatureOperationName = "performAction"
 	FeatureOperationNameListfabrics                    FeatureOperationName = "listFabrics"
 	FeatureOperationNameRemovefabric                   FeatureOperationName = "removeFabric"
+	FeatureOperationNameInitiatesessionwithoffer       FeatureOperationName = "initiateSessionWithOffer"
+	FeatureOperationNameDisconnectsession              FeatureOperationName = "disconnectSession"
 )
 
 var AllFeatureOperationName = []FeatureOperationName{
@@ -2299,20 +2303,26 @@ var AllFeatureOperationName = []FeatureOperationName{
 	FeatureOperationNamePerformaction,
 	FeatureOperationNameListfabrics,
 	FeatureOperationNameRemovefabric,
+	FeatureOperationNameInitiatesessionwithoffer,
+	FeatureOperationNameDisconnectsession,
 }
 
 type FeaturePayloadType string
 
 const (
-	FeaturePayloadTypeCommissioninginformationreport FeaturePayloadType = "CommissioningInformationReport"
-	FeaturePayloadTypeFabriclist                     FeaturePayloadType = "FabricList"
-	FeaturePayloadTypeFabricremoval                  FeaturePayloadType = "FabricRemoval"
+	FeaturePayloadTypeCommissioninginformationreport    FeaturePayloadType = "CommissioningInformationReport"
+	FeaturePayloadTypeFabriclist                        FeaturePayloadType = "FabricList"
+	FeaturePayloadTypeFabricremoval                     FeaturePayloadType = "FabricRemoval"
+	FeaturePayloadTypeAnswergeneratedforsessionresponse FeaturePayloadType = "AnswerGeneratedForSessionResponse"
+	FeaturePayloadTypeSessiondisconnectedresponse       FeaturePayloadType = "SessionDisconnectedResponse"
 )
 
 var AllFeaturePayloadType = []FeaturePayloadType{
 	FeaturePayloadTypeCommissioninginformationreport,
 	FeaturePayloadTypeFabriclist,
 	FeaturePayloadTypeFabricremoval,
+	FeaturePayloadTypeAnswergeneratedforsessionresponse,
+	FeaturePayloadTypeSessiondisconnectedresponse,
 }
 
 type FeaturePropertyName string
@@ -9548,6 +9558,56 @@ func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatur
 	return &retval, nil
 }
 
+// SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse includes the requested fields of the GraphQL type AnswerGeneratedForSessionResponse.
+type SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse struct {
+	Typename      string                                                                                                                                                                               `json:"__typename"`
+	Type          FeaturePayloadType                                                                                                                                                                   `json:"type"`
+	SessionId     string                                                                                                                                                                               `json:"sessionId"`
+	SessionDomain string                                                                                                                                                                               `json:"sessionDomain"`
+	Answer        SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage `json:"answer"`
+}
+
+// GetTypename returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse.Typename, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) GetTypename() string {
+	return v.Typename
+}
+
+// GetType returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse.Type, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) GetType() FeaturePayloadType {
+	return v.Type
+}
+
+// GetSessionId returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse.SessionId, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) GetSessionId() string {
+	return v.SessionId
+}
+
+// GetSessionDomain returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse.SessionDomain, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) GetSessionDomain() string {
+	return v.SessionDomain
+}
+
+// GetAnswer returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse.Answer, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) GetAnswer() SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage {
+	return v.Answer
+}
+
+// SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage includes the requested fields of the GraphQL type SignalingMessage.
+type SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage struct {
+	Value  string `json:"value"`
+	Format string `json:"format"`
+}
+
+// GetValue returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage.Value, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage) GetValue() string {
+	return v.Value
+}
+
+// GetFormat returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage.Format, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponseAnswerSignalingMessage) GetFormat() string {
+	return v.Format
+}
+
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport includes the requested fields of the GraphQL type CommissioningInformationReport.
 type SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport struct {
 	Typename string                                                                                                                                                           `json:"__typename"`
@@ -9867,13 +9927,18 @@ func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatur
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload includes the requested fields of the GraphQL interface FeatureResponsePayload.
 //
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload is implemented by the following types:
+// SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFabricList
 // SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFabricRemoval
+// SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse
 type SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload interface {
 	implementsGraphQLInterfaceSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload()
 	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
 	GetTypename() string
+}
+
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse) implementsGraphQLInterfaceSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload() {
 }
 
 func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport) implementsGraphQLInterfaceSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload() {
@@ -9883,6 +9948,9 @@ func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatur
 }
 
 func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFabricRemoval) implementsGraphQLInterfaceSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload() {
+}
+
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse) implementsGraphQLInterfaceSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload() {
 }
 
 func __unmarshalSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload(b []byte, v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload) error {
@@ -9899,6 +9967,9 @@ func __unmarshalSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesRespons
 	}
 
 	switch tn.TypeName {
+	case "AnswerGeneratedForSessionResponse":
+		*v = new(SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse)
+		return json.Unmarshal(b, *v)
 	case "CommissioningInformationReport":
 		*v = new(SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport)
 		return json.Unmarshal(b, *v)
@@ -9907,6 +9978,9 @@ func __unmarshalSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesRespons
 		return json.Unmarshal(b, *v)
 	case "FabricRemoval":
 		*v = new(SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFabricRemoval)
+		return json.Unmarshal(b, *v)
+	case "SessionDisconnectedResponse":
+		*v = new(SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse)
 		return json.Unmarshal(b, *v)
 	case "":
 		return fmt.Errorf(
@@ -9921,6 +9995,14 @@ func __marshalSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseF
 
 	var typename string
 	switch v := (*v).(type) {
+	case *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse:
+		typename = "AnswerGeneratedForSessionResponse"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadAnswerGeneratedForSessionResponse
+		}{typename, v}
+		return json.Marshal(result)
 	case *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadCommissioningInformationReport:
 		typename = "CommissioningInformationReport"
 
@@ -9945,12 +10027,48 @@ func __marshalSetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseF
 			*SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFabricRemoval
 		}{typename, v}
 		return json.Marshal(result)
+	case *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse:
+		typename = "SessionDisconnectedResponse"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse
+		}{typename, v}
+		return json.Marshal(result)
 	case nil:
 		return []byte("null"), nil
 	default:
 		return nil, fmt.Errorf(
 			`unexpected concrete type for SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadFeatureResponsePayload: "%T"`, v)
 	}
+}
+
+// SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse includes the requested fields of the GraphQL type SessionDisconnectedResponse.
+type SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse struct {
+	Typename      string             `json:"__typename"`
+	Type          FeaturePayloadType `json:"type"`
+	SessionId     string             `json:"sessionId"`
+	SessionDomain string             `json:"sessionDomain"`
+}
+
+// GetTypename returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse.Typename, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse) GetTypename() string {
+	return v.Typename
+}
+
+// GetType returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse.Type, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse) GetType() FeaturePayloadType {
+	return v.Type
+}
+
+// GetSessionId returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse.SessionId, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse) GetSessionId() string {
+	return v.SessionId
+}
+
+// GetSessionDomain returns SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse.SessionDomain, and is useful for accessing the field via an interface.
+func (v *SetEndpointFeaturesSetEndpointFeaturesSetEndpointFeaturesResponseFeatureControlResponsesFeatureControlResponseResponsePayloadSessionDisconnectedResponse) GetSessionDomain() string {
+	return v.SessionDomain
 }
 
 type SignalQuality string

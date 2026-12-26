@@ -96,6 +96,21 @@ components:
           type: object
           additionalProperties: true
           x-go-type-skip-optional-pointer: true
+    RTCSessionOfferControlRequest:
+      allOf:
+        - $ref: '#/components/schemas/BaseFeatureRequest'
+      required: [sessionId, sdp]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        sdp: {type: string}
+    RTCSessionDisconnectControlRequest:
+      allOf:
+        - $ref: '#/components/schemas/BaseFeatureRequest'
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
     ThermostatControlRequest:
       allOf:
         - $ref: '#/components/schemas/BaseFeatureRequest'

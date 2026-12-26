@@ -333,6 +333,7 @@ components:
         FeatureNameMotionSensor: FeatureName.motionSensor
         FeatureNameContactSensor: FeatureName.contactSensor
         FeatureNameConnectivity: FeatureName.connectivity
+        FeatureNameRTCSession: FeatureName.rtcSession
       x-go-compat-constant-values:
         SDKFeatureNameNotification: "notification"
         SDKFeatureNameAnnouncement: "announcement"
@@ -364,6 +365,7 @@ components:
         SDKFeatureNameStatusCode: "statusCode"
         SDKFeatureNameSecurityPanel: "securityPanel"
         SDKFeatureNameHumiditySensor: "humiditySensor"
+        SDKFeatureNameRTCSession: "rtcSession"
 
     SDKKnownFeatureOperationName:
       type: string
@@ -392,6 +394,8 @@ components:
         FeatureOperationNameSetTargetSetpoint: FeatureOperationName.setTargetSetpoint
         FeatureOperationNameSetThermostatMode: FeatureOperationName.setThermostatMode
         FeatureOperationNameAdjustTargetSetpoint: FeatureOperationName.adjustTargetSetpoint
+        FeatureOperationNameInitiateSessionWithOffer: FeatureOperationName.initiateSessionWithOffer
+        FeatureOperationNameDisconnectSession: FeatureOperationName.disconnectSession
       x-go-compat-constant-values:
         SDKFeatureOperationNameSend: "send"
         SDKFeatureOperationNameSpeak: "speak"
@@ -431,6 +435,8 @@ components:
         SDKFeatureOperationNameSetTargetSetpoint: "setTargetSetpoint"
         SDKFeatureOperationNameSetThermostatMode: "setThermostatMode"
         SDKFeatureOperationNameAdjustTargetSetpoint: "adjustTargetSetpoint"
+        SDKFeatureOperationNameInitiateSessionWithOffer: "initiateSessionWithOffer"
+        SDKFeatureOperationNameDisconnectSession: "disconnectSession"
 
     SDKKnownPowerState:
       type: string
@@ -531,6 +537,13 @@ components:
       x-go-compat-constant-values:
         SDKNameValueTypeAsset: ASSET
         SDKNameValueTypePlain: PLAIN
+
+    RTCSignalingFormat:
+      type: string
+      x-go-type: string
+      description: Format of a WebRTC offer or answer. Alexa documents only SDP.
+      x-go-compat-constant-values:
+        RTCSignalingFormatSDP: "SDP"
 
     LegacyCapabilityInterfaceName:
       type: string

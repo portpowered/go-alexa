@@ -61,6 +61,8 @@ func (c *Session) Control(
 		return c.controlPowerLevel(ctx, req)
 	case alexaapimodels.FeatureNameAction:
 		return c.controlAction(ctx, req)
+	case alexaapimodels.FeatureNameRTCSession:
+		return c.controlRTCSession(ctx, req)
 	case alexaapimodels.FeatureNamePlayback:
 		return c.controlPlaybackWithContext(ctx, req)
 	case alexaapimodels.FeatureNamePower:
@@ -673,6 +675,46 @@ func (c *Session) controlAction(
 	}
 
 	return c.graphqlClient.ControlActionFeature(ctx, actionReq)
+}
+
+func (c *Session) controlRTCSession(
+	ctx context.Context,
+	req alexaapimodels.ControlRequest,
+) (*alexaapimodels.ControlResponse, error) {
+	base := alexamodels.BaseFeatureRequest{
+		EndpointID: req.Target.GetEndpointId(),
+		EntityID:   "",
+		Instance:   req.Instance,
+	}
+
+	if req.Name == alexaapimodels.FeatureOperationNameDisconnectSession {
+		payload, err := cast[alexaapimodels.ControlRTCSessionDisconnectPayload](req)
+		if err != nil {
+			return nil, err
+		}
+
+		return c.graphqlClient.DisconnectRTCSession(ctx, &alexamodels.RTCSessionDisconnectControlRequest{
+			BaseFeatureRequest: base,
+			SessionId:          payload.SessionID,
+			SessionDomain:      payload.SessionDomain,
+		})
+	}
+
+	payload, err := parseAndValidate[alexaapimodels.ControlRTCSessionOfferPayload](
+		ctx,
+		req,
+		alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return c.graphqlClient.OfferRTCSession(ctx, &alexamodels.RTCSessionOfferControlRequest{
+		BaseFeatureRequest: base,
+		SessionId:          payload.SessionID,
+		SessionDomain:      payload.SessionDomain,
+		Sdp:                payload.SDP,
+	})
 }
 
 func (c *Session) controlPlayback(
