@@ -127,8 +127,8 @@ func assertGraphQLOperationsCovered(t *testing.T, covered map[string]bool) {
 		}
 	}
 
-	if count != 7 {
-		t.Errorf("expected seven generated GraphQL operations, found %d", count)
+	if count != 8 {
+		t.Errorf("expected eight generated GraphQL operations, found %d", count)
 	}
 }
 

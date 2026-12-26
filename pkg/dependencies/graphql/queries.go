@@ -132,6 +132,18 @@ func (c *Client) SetEndpointFeatures(ctx context.Context, input SetEndpointFeatu
 	return SetEndpointFeatures(ctx, genqlientClient, input)
 }
 
+// setLockFeature locks or unlocks an endpoint with a mutation that names only the fields a
+// lock request needs.
+func (c *Client) setLockFeature(ctx context.Context, endpointID string, operation FeatureOperationName) (*SetLockFeatureResponse, error) {
+	genqlientClient := &genqlientClientAdapter{
+		baseURL:    c.baseURL,
+		httpClient: c.httpClient,
+		getToken:   c.getToken,
+	}
+
+	return SetLockFeature(ctx, genqlientClient, endpointID, operation)
+}
+
 // RequestEndpointQualityOfService executes a GraphQL mutation to request endpoint quality of service using genqlient.
 func (c *Client) RequestEndpointQualityOfService(ctx context.Context, input EndpointQualityOfServiceInput) (*RequestEndpointQualityOfServiceResponse, error) {
 	// Create a genqlient client adapter

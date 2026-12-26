@@ -26,6 +26,7 @@ func TestCompactQuery_PreservesEveryToken(t *testing.T) {
 		"ListEndpointsWithStates":         ListEndpointsWithStates_Operation,
 		"RequestEndpointQualityOfService": RequestEndpointQualityOfService_Operation,
 		"SetEndpointFeatures":             SetEndpointFeatures_Operation,
+		"SetLockFeature":                  SetLockFeature_Operation,
 		"Subscribe":                       Subscribe_Operation,
 	} {
 		t.Run(name, func(t *testing.T) {

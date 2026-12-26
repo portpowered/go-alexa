@@ -1,0 +1,27 @@
+mutation SetLockFeature($endpointId: String!, $operation: FeatureOperationName!) {
+	setEndpointFeatures(
+		setEndpointFeaturesInput: {
+			featureControlRequests: [
+				{ endpointId: $endpointId, featureName: lock, featureOperationName: $operation }
+			]
+		}
+	) {
+		featureControlResponses {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+		}
+		errors {
+			endpointId
+			featureName
+			instance
+			featureOperationName
+			payload
+			code
+			message
+		}
+	}
+}
