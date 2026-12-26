@@ -163,6 +163,10 @@ func (c *Client) ControlColorTemperatureFeature(
 }
 
 // ControlLockFeature controls lock state on an endpoint.
+//
+// The operation name alone carries the requested state: Alexa's Lock and Unlock
+// directives define no payload fields. Every observed request that carried a
+// lockState payload was rejected with BAD_REQUEST.
 func (c *Client) ControlLockFeature(
 	ctx context.Context,
 	req *alexamodels.LockControlRequest,
@@ -172,15 +176,13 @@ func (c *Client) ControlLockFeature(
 		operationName = FeatureOperationNameLock
 	}
 
-	payload := alexamodels.LockPayload{LockState: req.State}
-
 	featureReq := FeatureControlRequest{
 		EndpointId:           req.EndpointID,
 		EntityId:             req.EntityID,
 		Instance:             req.Instance,
 		FeatureName:          FeatureNameLock,
 		FeatureOperationName: operationName,
-		Payload:              payload,
+		Payload:              nil,
 	}
 
 	return c.sendFeatureControlRequest(ctx, featureReq)
