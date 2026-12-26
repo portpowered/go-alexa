@@ -612,6 +612,35 @@
       ]
     }
   ],
+  "synthetic-repeated-partial-range": [
+    {
+      "name": "range",
+      "instance": "Synthetic.Range",
+      "config": {
+        "range": {
+          "unitOfMeasure": {
+            "value": "Alexa.Unit.Percent",
+            "type": "ASSET"
+          },
+          "supportedRange": {
+            "minimumValue": 0,
+            "maximumValue": 10,
+            "precision": 1
+          },
+          "presets": [
+            {
+              "rangeValue": 3
+            }
+          ]
+        }
+      },
+      "operations": [
+        {
+          "name": "setRangeValue"
+        }
+      ]
+    }
+  ],
   "synthetic-states": [
     {
       "name": "action",

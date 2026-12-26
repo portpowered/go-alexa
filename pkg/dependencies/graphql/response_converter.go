@@ -53,12 +53,16 @@ func ConvertToFeatureControlResponse(gqlResp *SetEndpointFeaturesResponse) *alex
 }
 
 // convertResponsePayload gives a camera's answer a public type. Other payloads
-// keep their generated type.
+// keep their generated type. An answer without an SDP counts as none.
 func convertResponsePayload(payload featureResponsePayload) interface{} {
 	switch response := payload.(type) {
 	case nil:
 		return nil
 	case *answerGeneratedForSessionResponse:
+		if response.Answer.Value == "" {
+			return nil
+		}
+
 		return &alexaapimodels.RTCSessionAnswer{
 			SessionID:     response.SessionId,
 			SessionDomain: response.SessionDomain,

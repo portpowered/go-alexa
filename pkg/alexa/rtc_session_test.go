@@ -48,6 +48,15 @@ func TestControl_RTCSession(t *testing.T) {
 			responsePayload: `null`,
 		},
 		{
+			name:      "offer with an empty answer",
+			golden:    "rtc_session_no_answer.golden.json",
+			operation: alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
+			payload: alexaapimodels.ControlRTCSessionOfferPayload{
+				SessionID: "synthetic-session", SessionDomain: "synthetic-domain", SDP: "synthetic-offer",
+			},
+			responsePayload: `{"__typename":"AnswerGeneratedForSessionResponse","answer":null}`,
+		},
+		{
 			name:      "disconnect",
 			golden:    "rtc_session_disconnect.golden.json",
 			operation: alexaapimodels.FeatureOperationNameDisconnectSession,
