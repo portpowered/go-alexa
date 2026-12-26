@@ -4,7 +4,7 @@ go 1.24.0
 
 toolchain go1.24.2
 
-require github.com/portpowered/go-alexa v0.5.6-0.20261226075832-8d3f6d71e518
+require github.com/portpowered/go-alexa v0.5.6-0.20261226081149-61d8f84662d7
 
 require (
 	github.com/Khan/genqlient v0.8.1 // indirect
