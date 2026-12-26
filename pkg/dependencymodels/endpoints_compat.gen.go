@@ -114,9 +114,128 @@ type InterfaceMessageRequest struct {
 	Payload       interface{} `json:"payload,omitempty"`
 }
 
+// LegacyCapabilityActionMapping Meaning, such as Alexa.Actions.Open, that the manufacturer gave a directive.
+type LegacyCapabilityActionMapping struct {
+	Actions []string `json:"actions"`
+
+	// Directive Directive a semantic action stands for.
+	Directive            LegacyCapabilityDirective `json:"directive"`
+	AdditionalProperties map[string]interface{}    `json:"-"`
+}
+
+// LegacyCapabilityArmState One arm state a legacy security panel accepts.
+type LegacyCapabilityArmState struct {
+	Value                string                 `json:"value"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityConfiguration Configuration member of a legacy capability. Every member is open, because each one, and each entry of a list, is read separately so that one bad entry does not lose the others.
+type LegacyCapabilityConfiguration struct {
+	Ordered interface{} `json:"ordered,omitempty"`
+
+	// Presets List of LegacyCapabilityPreset.
+	Presets interface{} `json:"presets,omitempty"`
+
+	// SupportedArmStates List of LegacyCapabilityArmState.
+	SupportedArmStates interface{} `json:"supportedArmStates,omitempty"`
+
+	// SupportedModes List of LegacyCapabilityMode.
+	SupportedModes interface{} `json:"supportedModes,omitempty"`
+
+	// SupportedRange LegacyCapabilityRange.
+	SupportedRange       interface{}            `json:"supportedRange,omitempty"`
+	UnitOfMeasure        interface{}            `json:"unitOfMeasure,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityDirective Directive a semantic action stands for.
+type LegacyCapabilityDirective struct {
+	Name                 string                 `json:"name"`
+	Payload              map[string]interface{} `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityInterfaceName Known legacy interfaces whose configuration lists accepted values. Unknown interfaces remain open.
+type LegacyCapabilityInterfaceName = string
+
+// LegacyCapabilityMode One mode a legacy mode capability accepts.
+type LegacyCapabilityMode struct {
+	// ModeResources LegacyCapabilityResources, read separately so that a bad label does not lose the mode.
+	ModeResources        interface{}            `json:"modeResources,omitempty"`
+	Value                string                 `json:"value"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityName One label of a legacy capability, mode or preset.
+type LegacyCapabilityName struct {
+	// Value Label value in a capability description. An asset ID is language-neutral; text is written by the manufacturer.
+	Value                *LegacyCapabilityText  `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // LegacyCapabilityPayload Known object members consumed from the LegacyAppliance capabilities JSON scalar. Unknown provider members remain open.
 type LegacyCapabilityPayload struct {
 	InterfaceName        *string                `json:"interfaceName,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityPreset One named value of a legacy range capability.
+type LegacyCapabilityPreset struct {
+	// PresetResources LegacyCapabilityResources, read separately so that a bad label does not lose the preset.
+	PresetResources      interface{}            `json:"presetResources,omitempty"`
+	RangeValue           *float64               `json:"rangeValue,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityRange Bounds of a legacy range capability.
+type LegacyCapabilityRange struct {
+	MaximumValue float64 `json:"maximumValue"`
+	MinimumValue float64 `json:"minimumValue"`
+	Precision    float64 `json:"precision"`
+}
+
+// LegacyCapabilityResources Labels attached to a legacy capability, mode or preset.
+type LegacyCapabilityResources struct {
+	// FriendlyNames List of LegacyCapabilityName, open so that each is read separately.
+	FriendlyNames        interface{}            `json:"friendlyNames,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilitySemantics Semantics member of a legacy capability. Mappings are open so that each is read separately.
+type LegacyCapabilitySemantics struct {
+	// ActionMappings List of LegacyCapabilityActionMapping.
+	ActionMappings interface{} `json:"actionMappings,omitempty"`
+
+	// StateMappings List of LegacyCapabilityStateMapping.
+	StateMappings        interface{}            `json:"stateMappings,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityStateMapping Meaning, such as Alexa.States.Closed, that the manufacturer gave a value or range of values.
+type LegacyCapabilityStateMapping struct {
+	// Range Range of values a semantic state stands for.
+	Range                *LegacyCapabilityStateRange `json:"range,omitempty"`
+	States               []string                    `json:"states"`
+	Value                interface{}                 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}      `json:"-"`
+}
+
+// LegacyCapabilityStateRange Range of values a semantic state stands for.
+type LegacyCapabilityStateRange struct {
+	MaximumValue float64 `json:"maximumValue"`
+	MinimumValue float64 `json:"minimumValue"`
+}
+
+// LegacyCapabilityText Label value in a capability description. An asset ID is language-neutral; text is written by the manufacturer.
+type LegacyCapabilityText struct {
+	AssetId              string                 `json:"assetId,omitempty"`
+	Text                 string                 `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// LegacyCapabilityVerification Directive for which Alexa requires verification, such as spoken confirmation.
+type LegacyCapabilityVerification struct {
+	Directive            string                 `json:"directive,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
@@ -151,6 +270,9 @@ type SDKKnownFeatureName = string
 
 // SDKKnownFeatureOperationName Known library FeatureOperationName values. Caller-supplied extensions remain open.
 type SDKKnownFeatureOperationName = string
+
+// SDKKnownNameValueType Label types in endpoint enumeration. ASSET marks a language-neutral Alexa asset ID; PLAIN marks text.
+type SDKKnownNameValueType = string
 
 // SDKKnownPowerState Known library PowerState values. Caller-supplied extensions remain open.
 type SDKKnownPowerState = string
@@ -190,6 +312,512 @@ type StringFilter struct {
 // StringFilterValue defines model for StringFilterValue.
 type StringFilterValue struct {
 	Text string `json:"text"`
+}
+
+// Getter for additional properties for LegacyCapabilityActionMapping. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityActionMapping) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityActionMapping
+func (a *LegacyCapabilityActionMapping) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityActionMapping to handle AdditionalProperties
+func (a *LegacyCapabilityActionMapping) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["actions"]; found {
+		err = json.Unmarshal(raw, &a.Actions)
+		if err != nil {
+			return fmt.Errorf("error reading 'actions': %w", err)
+		}
+		delete(object, "actions")
+	}
+
+	if raw, found := object["directive"]; found {
+		err = json.Unmarshal(raw, &a.Directive)
+		if err != nil {
+			return fmt.Errorf("error reading 'directive': %w", err)
+		}
+		delete(object, "directive")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityActionMapping to handle AdditionalProperties
+func (a LegacyCapabilityActionMapping) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Actions != nil {
+		object["actions"], err = json.Marshal(a.Actions)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'actions': %w", err)
+		}
+	}
+
+	object["directive"], err = json.Marshal(a.Directive)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'directive': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityArmState. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityArmState) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityArmState
+func (a *LegacyCapabilityArmState) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityArmState to handle AdditionalProperties
+func (a *LegacyCapabilityArmState) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityArmState to handle AdditionalProperties
+func (a LegacyCapabilityArmState) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["value"], err = json.Marshal(a.Value)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'value': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityConfiguration. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityConfiguration) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityConfiguration
+func (a *LegacyCapabilityConfiguration) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityConfiguration to handle AdditionalProperties
+func (a *LegacyCapabilityConfiguration) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ordered"]; found {
+		err = json.Unmarshal(raw, &a.Ordered)
+		if err != nil {
+			return fmt.Errorf("error reading 'ordered': %w", err)
+		}
+		delete(object, "ordered")
+	}
+
+	if raw, found := object["presets"]; found {
+		err = json.Unmarshal(raw, &a.Presets)
+		if err != nil {
+			return fmt.Errorf("error reading 'presets': %w", err)
+		}
+		delete(object, "presets")
+	}
+
+	if raw, found := object["supportedArmStates"]; found {
+		err = json.Unmarshal(raw, &a.SupportedArmStates)
+		if err != nil {
+			return fmt.Errorf("error reading 'supportedArmStates': %w", err)
+		}
+		delete(object, "supportedArmStates")
+	}
+
+	if raw, found := object["supportedModes"]; found {
+		err = json.Unmarshal(raw, &a.SupportedModes)
+		if err != nil {
+			return fmt.Errorf("error reading 'supportedModes': %w", err)
+		}
+		delete(object, "supportedModes")
+	}
+
+	if raw, found := object["supportedRange"]; found {
+		err = json.Unmarshal(raw, &a.SupportedRange)
+		if err != nil {
+			return fmt.Errorf("error reading 'supportedRange': %w", err)
+		}
+		delete(object, "supportedRange")
+	}
+
+	if raw, found := object["unitOfMeasure"]; found {
+		err = json.Unmarshal(raw, &a.UnitOfMeasure)
+		if err != nil {
+			return fmt.Errorf("error reading 'unitOfMeasure': %w", err)
+		}
+		delete(object, "unitOfMeasure")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityConfiguration to handle AdditionalProperties
+func (a LegacyCapabilityConfiguration) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["ordered"], err = json.Marshal(a.Ordered)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ordered': %w", err)
+	}
+
+	object["presets"], err = json.Marshal(a.Presets)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'presets': %w", err)
+	}
+
+	object["supportedArmStates"], err = json.Marshal(a.SupportedArmStates)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'supportedArmStates': %w", err)
+	}
+
+	object["supportedModes"], err = json.Marshal(a.SupportedModes)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'supportedModes': %w", err)
+	}
+
+	object["supportedRange"], err = json.Marshal(a.SupportedRange)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'supportedRange': %w", err)
+	}
+
+	object["unitOfMeasure"], err = json.Marshal(a.UnitOfMeasure)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'unitOfMeasure': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityDirective. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityDirective) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityDirective
+func (a *LegacyCapabilityDirective) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityDirective to handle AdditionalProperties
+func (a *LegacyCapabilityDirective) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["payload"]; found {
+		err = json.Unmarshal(raw, &a.Payload)
+		if err != nil {
+			return fmt.Errorf("error reading 'payload': %w", err)
+		}
+		delete(object, "payload")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityDirective to handle AdditionalProperties
+func (a LegacyCapabilityDirective) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["name"], err = json.Marshal(a.Name)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	if a.Payload != nil {
+		object["payload"], err = json.Marshal(a.Payload)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'payload': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityMode. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityMode) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityMode
+func (a *LegacyCapabilityMode) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityMode to handle AdditionalProperties
+func (a *LegacyCapabilityMode) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["modeResources"]; found {
+		err = json.Unmarshal(raw, &a.ModeResources)
+		if err != nil {
+			return fmt.Errorf("error reading 'modeResources': %w", err)
+		}
+		delete(object, "modeResources")
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityMode to handle AdditionalProperties
+func (a LegacyCapabilityMode) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["modeResources"], err = json.Marshal(a.ModeResources)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'modeResources': %w", err)
+	}
+
+	object["value"], err = json.Marshal(a.Value)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'value': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityName. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityName) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityName
+func (a *LegacyCapabilityName) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityName to handle AdditionalProperties
+func (a *LegacyCapabilityName) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityName to handle AdditionalProperties
+func (a LegacyCapabilityName) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Value != nil {
+		object["value"], err = json.Marshal(a.Value)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'value': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
 }
 
 // Getter for additional properties for LegacyCapabilityPayload. Returns the specified
@@ -249,6 +877,473 @@ func (a LegacyCapabilityPayload) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'interfaceName': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityPreset. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityPreset) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityPreset
+func (a *LegacyCapabilityPreset) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityPreset to handle AdditionalProperties
+func (a *LegacyCapabilityPreset) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["presetResources"]; found {
+		err = json.Unmarshal(raw, &a.PresetResources)
+		if err != nil {
+			return fmt.Errorf("error reading 'presetResources': %w", err)
+		}
+		delete(object, "presetResources")
+	}
+
+	if raw, found := object["rangeValue"]; found {
+		err = json.Unmarshal(raw, &a.RangeValue)
+		if err != nil {
+			return fmt.Errorf("error reading 'rangeValue': %w", err)
+		}
+		delete(object, "rangeValue")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityPreset to handle AdditionalProperties
+func (a LegacyCapabilityPreset) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["presetResources"], err = json.Marshal(a.PresetResources)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'presetResources': %w", err)
+	}
+
+	if a.RangeValue != nil {
+		object["rangeValue"], err = json.Marshal(a.RangeValue)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rangeValue': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityResources. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityResources) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityResources
+func (a *LegacyCapabilityResources) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityResources to handle AdditionalProperties
+func (a *LegacyCapabilityResources) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["friendlyNames"]; found {
+		err = json.Unmarshal(raw, &a.FriendlyNames)
+		if err != nil {
+			return fmt.Errorf("error reading 'friendlyNames': %w", err)
+		}
+		delete(object, "friendlyNames")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityResources to handle AdditionalProperties
+func (a LegacyCapabilityResources) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["friendlyNames"], err = json.Marshal(a.FriendlyNames)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'friendlyNames': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilitySemantics. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilitySemantics) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilitySemantics
+func (a *LegacyCapabilitySemantics) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilitySemantics to handle AdditionalProperties
+func (a *LegacyCapabilitySemantics) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["actionMappings"]; found {
+		err = json.Unmarshal(raw, &a.ActionMappings)
+		if err != nil {
+			return fmt.Errorf("error reading 'actionMappings': %w", err)
+		}
+		delete(object, "actionMappings")
+	}
+
+	if raw, found := object["stateMappings"]; found {
+		err = json.Unmarshal(raw, &a.StateMappings)
+		if err != nil {
+			return fmt.Errorf("error reading 'stateMappings': %w", err)
+		}
+		delete(object, "stateMappings")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilitySemantics to handle AdditionalProperties
+func (a LegacyCapabilitySemantics) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["actionMappings"], err = json.Marshal(a.ActionMappings)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'actionMappings': %w", err)
+	}
+
+	object["stateMappings"], err = json.Marshal(a.StateMappings)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'stateMappings': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityStateMapping. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityStateMapping) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityStateMapping
+func (a *LegacyCapabilityStateMapping) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityStateMapping to handle AdditionalProperties
+func (a *LegacyCapabilityStateMapping) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["range"]; found {
+		err = json.Unmarshal(raw, &a.Range)
+		if err != nil {
+			return fmt.Errorf("error reading 'range': %w", err)
+		}
+		delete(object, "range")
+	}
+
+	if raw, found := object["states"]; found {
+		err = json.Unmarshal(raw, &a.States)
+		if err != nil {
+			return fmt.Errorf("error reading 'states': %w", err)
+		}
+		delete(object, "states")
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityStateMapping to handle AdditionalProperties
+func (a LegacyCapabilityStateMapping) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Range != nil {
+		object["range"], err = json.Marshal(a.Range)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'range': %w", err)
+		}
+	}
+
+	if a.States != nil {
+		object["states"], err = json.Marshal(a.States)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'states': %w", err)
+		}
+	}
+
+	object["value"], err = json.Marshal(a.Value)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'value': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityText. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityText) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityText
+func (a *LegacyCapabilityText) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityText to handle AdditionalProperties
+func (a *LegacyCapabilityText) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["assetId"]; found {
+		err = json.Unmarshal(raw, &a.AssetId)
+		if err != nil {
+			return fmt.Errorf("error reading 'assetId': %w", err)
+		}
+		delete(object, "assetId")
+	}
+
+	if raw, found := object["text"]; found {
+		err = json.Unmarshal(raw, &a.Text)
+		if err != nil {
+			return fmt.Errorf("error reading 'text': %w", err)
+		}
+		delete(object, "text")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityText to handle AdditionalProperties
+func (a LegacyCapabilityText) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["assetId"], err = json.Marshal(a.AssetId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'assetId': %w", err)
+	}
+
+	object["text"], err = json.Marshal(a.Text)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'text': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for LegacyCapabilityVerification. Returns the specified
+// element and whether it was found
+func (a LegacyCapabilityVerification) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for LegacyCapabilityVerification
+func (a *LegacyCapabilityVerification) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for LegacyCapabilityVerification to handle AdditionalProperties
+func (a *LegacyCapabilityVerification) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["directive"]; found {
+		err = json.Unmarshal(raw, &a.Directive)
+		if err != nil {
+			return fmt.Errorf("error reading 'directive': %w", err)
+		}
+		delete(object, "directive")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for LegacyCapabilityVerification to handle AdditionalProperties
+func (a LegacyCapabilityVerification) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["directive"], err = json.Marshal(a.Directive)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'directive': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

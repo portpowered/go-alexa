@@ -37,6 +37,24 @@ return an error alongside a value. The SDK retains existing per-type value
 behavior, including suppressing range values on error. A nonempty provider
 error type is exposed through `FeatureProperty.Error`.
 
+## Accepted values
+
+Discovery (a query without `Properties`) fills `Feature.Config` with what a
+feature accepts: mode values, action IDs, range bounds, or arm states. Use these
+values when you build a command, because each manufacturer chooses its own.
+
+- `FriendlyNames` lists every label Alexa returned. Entries with the type
+  `NameValueTypeAsset` are Alexa asset IDs, such as `Alexa.Value.Open`, and mean
+  the same in every language.
+- `Feature.Semantics` holds the meanings the manufacturer declared. For example,
+  a garage door can state that `Alexa.Actions.Open` is `SetMode` with
+  `Position.Up`.
+- `FeatureOperation.VerificationRequired` reports that Alexa wants extra
+  confirmation, such as a spoken yes, for that operation.
+
+Any of these can be empty when Alexa does not return it. Action targets, such as
+rooms, are left out because customers name them.
+
 ## API reference
 
 - GraphQL: [list endpoint data](../../graphql/operations/query/listendpoints/) and [query endpoint collections](../../graphql/operations/query/endpoints/).

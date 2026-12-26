@@ -173,6 +173,8 @@ const (
 	FeatureOperationNameStop                       FeatureOperationName       = "stop"
 	FeatureOperationNameTurnOff                    FeatureOperationName       = "turnOff"
 	FeatureOperationNameTurnOn                     FeatureOperationName       = "turnOn"
+	NameValueTypeAsset                                                        = "ASSET"
+	NameValueTypePlain                                                        = "PLAIN"
 	PowerStateOff                                  PowerState                 = "OFF"
 	PowerStateOn                                   PowerState                 = "ON"
 	ProviderIDAmazon                               ProviderID                 = "AMAZON_MUSIC"

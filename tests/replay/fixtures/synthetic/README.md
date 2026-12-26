@@ -19,6 +19,12 @@ These files are hand-authored test scenarios frozen from explicit synthetic inpu
   exercise preservation of range names, units, bounds, precision and presets.
   The selection validates against the dated live schema; the example metadata
   and fallback result are synthetic, not captured device discovery.
+- `alexa-accepted-values.json`: public `Session.ListEndpoints` discovery of a
+  garage door, a blind, a vacuum, a fan and an alarm panel. The accepted values
+  come from the feature configuration, from the legacy capability description,
+  or from both. Capability descriptions follow the examples in Amazon's public
+  device interface documentation; every value is synthetic. The expected result
+  is `pkg/alexa/testdata/accepted_values.golden.json`.
 - `alexa-property-errors.json`: two public selected-state reads cover all 31
   explicitly selected property variants, first with null errors and then with
   distinct provider errors. Color, color temperature, setpoint and humidity

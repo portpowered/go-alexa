@@ -88,6 +88,15 @@ query Endpoints ($input: EndpointsQueryParams!) {
 						}
 						modeOptions {
 							value
+							modeResources {
+								friendlyName {
+									type
+									value {
+										text
+										locale
+									}
+								}
+							}
 						}
 					}
 					... on ToggleConfiguration {

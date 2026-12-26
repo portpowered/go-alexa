@@ -22,7 +22,6 @@ type (
 	gqlListRangeConfiguration                                              = graphql.ListEndpointsListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeatureConfigurationRangeConfiguration
 	gqlStateFeatureConfiguration                                           = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeatureConfiguration
 	gqlStateRangeConfiguration                                             = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeatureConfigurationRangeConfiguration
-	gqlStateRangePreset                                                    = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeatureConfigurationRangeConfigurationPresetsPreset
 	gqlStatePropertyActionState                                            = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeaturePropertiesActionState
 	gqlStatePropertyArmState                                               = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeaturePropertiesArmState
 	gqlStatePropertyBattery                                                = graphql.ListEndpointsWithStatesListEndpointsListEndpointsResponseEndpointsEndpointFeaturesFeaturePropertiesBattery
@@ -359,7 +358,7 @@ func (c *Session) mergeEndpointWithStates(
 		feature := alexaapimodels.Feature{
 			Name:     alexaapimodels.FeatureName(gqlFeature.Name),
 			Instance: gqlFeature.Instance,
-			Config:   convertFeatureConfigWithStates(gqlFeature.Configuration),
+			Config:   convertStateFeatureConfig(gqlFeature.Configuration),
 		}
 
 		// Convert operations
@@ -473,14 +472,15 @@ func (c *Session) mergeEndpointWithoutStates(
 		feature := alexaapimodels.Feature{
 			Name:     alexaapimodels.FeatureName(gqlFeature.Name),
 			Instance: gqlFeature.Instance,
-			Config:   convertFeatureConfigWithoutStates(gqlFeature.Configuration),
+			Config:   convertFeatureConfig(gqlFeature.Configuration),
 		}
 
 		// Convert operations
 		operations := make([]alexaapimodels.FeatureOperation, 0)
 		for _, op := range gqlFeature.Operations {
 			operations = append(operations, alexaapimodels.FeatureOperation{
-				Name: op.Name,
+				Name:                 op.Name,
+				VerificationRequired: len(op.VerificationsRequired) > 0,
 			})
 		}
 
@@ -491,6 +491,7 @@ func (c *Session) mergeEndpointWithoutStates(
 
 	// Merge supported features with GraphQL feature metadata (operations, instance)
 	unified.Features = mergeSupportedAndGraphQLFeatures(supportedFeatures, graphqlFeaturesMap)
+	indexLegacyCapabilities(gqlEndpoint.LegacyAppliance.Capabilities).enrichAll(unified.Features)
 
 	return unified
 }
@@ -584,6 +585,7 @@ func mergeSupportedAndGraphQLFeatures(
 			feature.Config = graphqlFeature.Config
 			feature.Operations = graphqlFeature.Operations
 			feature.Properties = graphqlFeature.Properties
+			feature.Semantics = graphqlFeature.Semantics
 			features = append(features, feature)
 			merged[key] = struct{}{}
 		}
@@ -608,84 +610,6 @@ func mergeSupportedAndGraphQLFeatures(
 
 func featureIdentity(feature alexaapimodels.Feature) string {
 	return string(feature.Name) + "\x00" + feature.Instance
-}
-
-func convertFeatureConfigWithStates(
-	input gqlStateFeatureConfiguration,
-) *alexaapimodels.FeatureConfig {
-	rangeConfig, ok := input.(*gqlStateRangeConfiguration)
-	if !ok {
-		return nil
-	}
-
-	return &alexaapimodels.FeatureConfig{
-		Range: &alexaapimodels.RangeConfig{
-			FriendlyName:  convertNameValueObject(rangeConfig.FriendlyName.Type, rangeConfig.FriendlyName.Value.Text),
-			UnitOfMeasure: convertNameValueObject(rangeConfig.UnitOfMeasure.Type, rangeConfig.UnitOfMeasure.Value.Text),
-			SupportedRange: &alexaapimodels.SupportedRange{
-				MinimumValue: rangeConfig.SupportedRange.MinimumValue,
-				MaximumValue: rangeConfig.SupportedRange.MaximumValue,
-				Precision:    rangeConfig.SupportedRange.Precision,
-			},
-			Presets: convertRangePresetsWithStates(rangeConfig.Presets),
-		},
-	}
-}
-
-func convertRangePresetsWithStates(
-	inputs []gqlStateRangePreset,
-) []alexaapimodels.RangePreset {
-	presets := make([]alexaapimodels.RangePreset, 0, len(inputs))
-	for _, input := range inputs {
-		presets = append(presets, alexaapimodels.RangePreset{
-			RangeValue: input.RangeValue,
-			FriendlyName: convertNameValueObject(
-				input.PresetResources.FriendlyName.Type,
-				input.PresetResources.FriendlyName.Value.Text,
-			),
-		})
-	}
-
-	return presets
-}
-
-func convertFeatureConfigWithoutStates(
-	input graphql.EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfiguration,
-) *alexaapimodels.FeatureConfig {
-	rangeConfig, ok := input.(*gqlEndpointFeaturesFeatureConfigurationRangeConfiguration)
-	if !ok {
-		return nil
-	}
-
-	return &alexaapimodels.FeatureConfig{
-		Range: &alexaapimodels.RangeConfig{
-			FriendlyName:  convertNameValueObject(rangeConfig.FriendlyName.Type, rangeConfig.FriendlyName.Value.Text),
-			UnitOfMeasure: convertNameValueObject(rangeConfig.UnitOfMeasure.Type, rangeConfig.UnitOfMeasure.Value.Text),
-			SupportedRange: &alexaapimodels.SupportedRange{
-				MinimumValue: rangeConfig.SupportedRange.MinimumValue,
-				MaximumValue: rangeConfig.SupportedRange.MaximumValue,
-				Precision:    rangeConfig.SupportedRange.Precision,
-			},
-			Presets: convertRangePresetsWithoutStates(rangeConfig.Presets),
-		},
-	}
-}
-
-func convertRangePresetsWithoutStates(
-	inputs []gqlEndpointFeaturesFeatureConfigurationRangeConfigurationPresetsPreset,
-) []alexaapimodels.RangePreset {
-	presets := make([]alexaapimodels.RangePreset, 0, len(inputs))
-	for _, input := range inputs {
-		presets = append(presets, alexaapimodels.RangePreset{
-			RangeValue: input.RangeValue,
-			FriendlyName: convertNameValueObject(
-				input.PresetResources.FriendlyName.Type,
-				input.PresetResources.FriendlyName.Value.Text,
-			),
-		})
-	}
-
-	return presets
 }
 
 func convertListFeatureConfig(input gqlListFeatureConfiguration) *alexaapimodels.FeatureConfig {

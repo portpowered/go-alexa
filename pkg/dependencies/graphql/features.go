@@ -263,12 +263,12 @@ func (c *Client) ControlToggleFeature(
 	ctx context.Context,
 	req *alexamodels.ToggleControlRequest,
 ) (*alexaapimodels.FeatureControlResponse, error) {
+	// The operation name carries the requested state; Amazon's ToggleController
+	// defines no payload for either directive.
 	operationName := FeatureOperationNameTurnoff
 	if req.State == string(alexamodels.ToggleStateValueOn) {
 		operationName = FeatureOperationNameTurnon
 	}
-
-	payload := alexamodels.TogglePayload{ToggleState: req.State}
 
 	featureReq := FeatureControlRequest{
 		EndpointId:           req.EndpointID,
@@ -276,7 +276,7 @@ func (c *Client) ControlToggleFeature(
 		Instance:             req.Instance,
 		FeatureName:          FeatureNameToggle,
 		FeatureOperationName: operationName,
-		Payload:              payload,
+		Payload:              nil,
 	}
 
 	return c.sendFeatureControlRequest(ctx, featureReq)

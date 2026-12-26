@@ -666,7 +666,7 @@ func (c *Session) controlAction(
 		BaseFeatureRequest: alexamodels.BaseFeatureRequest{
 			EndpointID: req.Target.GetEndpointId(),
 			EntityID:   "",
-			Instance:   "",
+			Instance:   req.Instance,
 		},
 		Action: payload.Action,
 		Params: payload.Params,

@@ -524,6 +524,24 @@ components:
         SDKEndpointIDPrefix: amzn1.alexa.endpoint.
         SDKFeatureEventNamespacePrefix: alexa.endpoint.feature.
 
+    SDKKnownNameValueType:
+      type: string
+      x-go-type: string
+      description: Label types in endpoint enumeration. ASSET marks a language-neutral Alexa asset ID; PLAIN marks text.
+      x-go-compat-constant-values:
+        SDKNameValueTypeAsset: ASSET
+        SDKNameValueTypePlain: PLAIN
+
+    LegacyCapabilityInterfaceName:
+      type: string
+      x-go-type: string
+      description: Known legacy interfaces whose configuration lists accepted values. Unknown interfaces remain open.
+      x-go-compat-constant-values:
+        LegacyModeControllerInterface: Alexa.ModeController
+        LegacyRangeControllerInterface: Alexa.RangeController
+        LegacyToggleControllerInterface: Alexa.ToggleController
+        LegacySecurityPanelControllerInterface: Alexa.SecurityPanelController
+
     LegacyCapabilityPayload:
       type: object
       description: Known object members consumed from the LegacyAppliance capabilities JSON scalar. Unknown provider members remain open.
@@ -532,4 +550,143 @@ components:
         interfaceName:
           type: string
           x-go-name: InterfaceName
+      additionalProperties: true
+    LegacyCapabilityText:
+      type: object
+      description: Label value in a capability description. An asset ID is language-neutral; text is written by the manufacturer.
+      properties:
+        assetId:
+          type: string
+          x-go-type-skip-optional-pointer: true
+        text:
+          type: string
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityName:
+      type: object
+      description: One label of a legacy capability, mode or preset.
+      properties:
+        value: {$ref: '#/components/schemas/LegacyCapabilityText'}
+      additionalProperties: true
+    LegacyCapabilityResources:
+      type: object
+      description: Labels attached to a legacy capability, mode or preset.
+      properties:
+        friendlyNames:
+          description: List of LegacyCapabilityName, open so that each is read separately.
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityMode:
+      type: object
+      description: One mode a legacy mode capability accepts.
+      required: [value]
+      properties:
+        value: {type: string}
+        modeResources:
+          description: LegacyCapabilityResources, read separately so that a bad label does not lose the mode.
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityRange:
+      type: object
+      description: Bounds of a legacy range capability.
+      required: [minimumValue, maximumValue, precision]
+      properties:
+        minimumValue: {type: number, x-go-type: float64}
+        maximumValue: {type: number, x-go-type: float64}
+        precision: {type: number, x-go-type: float64}
+    LegacyCapabilityPreset:
+      type: object
+      description: One named value of a legacy range capability.
+      properties:
+        rangeValue: {type: number, x-go-type: float64}
+        presetResources:
+          description: LegacyCapabilityResources, read separately so that a bad label does not lose the preset.
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityArmState:
+      type: object
+      description: One arm state a legacy security panel accepts.
+      required: [value]
+      properties:
+        value: {type: string}
+      additionalProperties: true
+    LegacyCapabilityConfiguration:
+      type: object
+      description: >-
+        Configuration member of a legacy capability. Every member is open, because each one,
+        and each entry of a list, is read separately so that one bad entry does not lose the others.
+      properties:
+        ordered: {x-go-type-skip-optional-pointer: true}
+        supportedModes:
+          description: List of LegacyCapabilityMode.
+          x-go-type-skip-optional-pointer: true
+        supportedRange:
+          description: LegacyCapabilityRange.
+          x-go-type-skip-optional-pointer: true
+        unitOfMeasure: {x-go-type-skip-optional-pointer: true}
+        presets:
+          description: List of LegacyCapabilityPreset.
+          x-go-type-skip-optional-pointer: true
+        supportedArmStates:
+          description: List of LegacyCapabilityArmState.
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityDirective:
+      type: object
+      description: Directive a semantic action stands for.
+      required: [name]
+      properties:
+        name: {type: string}
+        payload:
+          type: object
+          additionalProperties: true
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityActionMapping:
+      type: object
+      description: Meaning, such as Alexa.Actions.Open, that the manufacturer gave a directive.
+      required: [actions, directive]
+      properties:
+        actions:
+          type: array
+          items: {type: string}
+        directive: {$ref: '#/components/schemas/LegacyCapabilityDirective'}
+      additionalProperties: true
+    LegacyCapabilityStateRange:
+      type: object
+      description: Range of values a semantic state stands for.
+      required: [minimumValue, maximumValue]
+      properties:
+        minimumValue: {type: number, x-go-type: float64}
+        maximumValue: {type: number, x-go-type: float64}
+    LegacyCapabilityStateMapping:
+      type: object
+      description: Meaning, such as Alexa.States.Closed, that the manufacturer gave a value or range of values.
+      required: [states]
+      properties:
+        states:
+          type: array
+          items: {type: string}
+        value:
+          x-go-type-skip-optional-pointer: true
+        range: {$ref: '#/components/schemas/LegacyCapabilityStateRange'}
+      additionalProperties: true
+    LegacyCapabilitySemantics:
+      type: object
+      description: Semantics member of a legacy capability. Mappings are open so that each is read separately.
+      properties:
+        actionMappings:
+          description: List of LegacyCapabilityActionMapping.
+          x-go-type-skip-optional-pointer: true
+        stateMappings:
+          description: List of LegacyCapabilityStateMapping.
+          x-go-type-skip-optional-pointer: true
+      additionalProperties: true
+    LegacyCapabilityVerification:
+      type: object
+      description: Directive for which Alexa requires verification, such as spoken confirmation.
+      properties:
+        directive:
+          type: string
+          x-go-type-skip-optional-pointer: true
       additionalProperties: true

@@ -1160,12 +1160,60 @@ func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigur
 
 // EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption includes the requested fields of the GraphQL type ModeOption.
 type EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption struct {
-	Value string `json:"value"`
+	Value         string                                                                                                                          `json:"value"`
+	ModeResources EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources `json:"modeResources"`
 }
 
 // GetValue returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption.Value, and is useful for accessing the field via an interface.
 func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption) GetValue() string {
 	return v.Value
+}
+
+// GetModeResources returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption.ModeResources, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOption) GetModeResources() EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources {
+	return v.ModeResources
+}
+
+// EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources includes the requested fields of the GraphQL type ModeResources.
+type EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources struct {
+	FriendlyName EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject `json:"friendlyName"`
+}
+
+// GetFriendlyName returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources.FriendlyName, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResources) GetFriendlyName() EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject {
+	return v.FriendlyName
+}
+
+// EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject includes the requested fields of the GraphQL type NameValueObject.
+type EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject struct {
+	Type  NameValueObjectType                                                                                                                                                        `json:"type"`
+	Value EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject `json:"value"`
+}
+
+// GetType returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject.Type, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject) GetType() NameValueObjectType {
+	return v.Type
+}
+
+// GetValue returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject.Value, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObject) GetValue() EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject {
+	return v.Value
+}
+
+// EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject includes the requested fields of the GraphQL type ValueObject.
+type EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject struct {
+	Text   string `json:"text"`
+	Locale string `json:"locale"`
+}
+
+// GetText returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject.Text, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject) GetText() string {
+	return v.Text
+}
+
+// GetLocale returns EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject.Locale, and is useful for accessing the field via an interface.
+func (v *EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationModeConfigurationModeOptionsModeOptionModeResourcesFriendlyNameNameValueObjectValueValueObject) GetLocale() string {
+	return v.Locale
 }
 
 // EndpointsEndpointsEndpointsResponseItemsEndpointFeaturesFeatureConfigurationRangeConfiguration includes the requested fields of the GraphQL type RangeConfiguration.

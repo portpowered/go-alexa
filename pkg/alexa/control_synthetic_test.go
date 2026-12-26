@@ -149,6 +149,19 @@ func syntheticFeatureDispatchCasesSecond() []syntheticFeatureDispatchCase {
 	}
 }
 
+func assertSyntheticControl(t *testing.T, feature m.FeatureName, control map[string]any) {
+	t.Helper()
+
+	if control["endpointId"] != "synthetic-endpoint" || control["featureName"] != string(feature) ||
+		control["featureOperationName"] == "" {
+		t.Errorf("control target or operation = %#v", control)
+	}
+
+	if feature == m.FeatureNameAction && control["instance"] != "synthetic-instance" {
+		t.Errorf("action instance = %#v", control["instance"])
+	}
+}
+
 func TestSyntheticFeatureControlDispatch(t *testing.T) {
 	t.Parallel()
 
@@ -180,12 +193,7 @@ func TestSyntheticFeatureControlDispatch(t *testing.T) {
 					if len(envelope.Variables.Input.FeatureControlRequests) != 1 {
 						t.Errorf("control requests = %v", envelope.Variables.Input.FeatureControlRequests)
 					} else {
-						control := envelope.Variables.Input.FeatureControlRequests[0]
-						if control["endpointId"] != "synthetic-endpoint" ||
-							control["featureName"] != string(test.feature) ||
-							control["featureOperationName"] == "" {
-							t.Errorf("control target or operation = %#v", control)
-						}
+						assertSyntheticControl(t, test.feature, envelope.Variables.Input.FeatureControlRequests[0])
 					}
 
 					return &http.Response{
