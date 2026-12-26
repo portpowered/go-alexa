@@ -85,7 +85,7 @@ type PowerLevelControlRequest struct {
 type RTCSessionDisconnectControlRequest struct {
 	BaseFeatureRequest
 
-	SessionDomain string `json:"sessionDomain,omitempty"`
+	SessionDomain string `json:"sessionDomain"`
 	SessionId     string `json:"sessionId"`
 }
 
@@ -94,7 +94,7 @@ type RTCSessionOfferControlRequest struct {
 	BaseFeatureRequest
 
 	Sdp           string `json:"sdp"`
-	SessionDomain string `json:"sessionDomain,omitempty"`
+	SessionDomain string `json:"sessionDomain"`
 	SessionId     string `json:"sessionId"`
 }
 

@@ -209,8 +209,10 @@ type ControlActionPayload struct {
 //modelinventory:client-input ControlRTCSessionOfferPayload: session identity and SDP offer consumed by the initiate-session operation.
 type ControlRTCSessionOfferPayload struct {
 	// SessionID is a version 4 UUID that the caller chooses for this session.
-	SessionID     string `json:"sessionId"`
-	SessionDomain string `exhaustruct:"optional" json:"sessionDomain,omitempty"`
+	SessionID string `json:"sessionId"`
+	// SessionDomain is required: Alexa answers BAD_REQUEST without the field. Its
+	// meaning is undocumented, and an empty string is accepted.
+	SessionDomain string `json:"sessionDomain"`
 	// SDP is the complete offer. Alexa does not support trickle ICE, so it must
 	// already hold every candidate.
 	SDP string `json:"sdp"`
@@ -221,7 +223,7 @@ type ControlRTCSessionOfferPayload struct {
 //modelinventory:client-input ControlRTCSessionDisconnectPayload: session identity consumed by the disconnect-session operation.
 type ControlRTCSessionDisconnectPayload struct {
 	SessionID     string `json:"sessionId"`
-	SessionDomain string `exhaustruct:"optional" json:"sessionDomain,omitempty"`
+	SessionDomain string `json:"sessionDomain"`
 }
 
 // RTCSessionAnswer is the ResponsePayload of an accepted offer. A camera may

@@ -37,10 +37,10 @@ func TestControl_RTCSession(t *testing.T) {
 		{
 			name:      "offer with an answer",
 			operation: alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
-			payload:   alexaapimodels.ControlRTCSessionOfferPayload{SessionID: "synthetic-session", SDP: "synthetic-offer"},
+			payload:   alexaapimodels.ControlRTCSessionOfferPayload{SessionID: "synthetic-session", SessionDomain: "", SDP: "synthetic-offer"},
 			responsePayload: `{"__typename":"AnswerGeneratedForSessionResponse","type":"AnswerGeneratedForSessionResponse",` +
 				`"sessionId":"synthetic-session","sessionDomain":"synthetic-domain","answer":{"format":"SDP","value":"synthetic-answer"}}`,
-			wantRequest: `{"offer":{"format":"SDP","value":"synthetic-offer"},"sessionId":"synthetic-session"}`,
+			wantRequest: `{"offer":{"format":"SDP","value":"synthetic-offer"},"sessionDomain":"","sessionId":"synthetic-session"}`,
 			wantAnswer:  answer,
 		},
 		{
@@ -57,10 +57,10 @@ func TestControl_RTCSession(t *testing.T) {
 		{
 			name:      "disconnect",
 			operation: alexaapimodels.FeatureOperationNameDisconnectSession,
-			payload:   alexaapimodels.ControlRTCSessionDisconnectPayload{SessionID: "synthetic-session"},
+			payload:   alexaapimodels.ControlRTCSessionDisconnectPayload{SessionID: "synthetic-session", SessionDomain: "synthetic-domain"},
 			responsePayload: `{"__typename":"SessionDisconnectedResponse","type":"SessionDisconnectedResponse",` +
 				`"sessionId":"synthetic-session","sessionDomain":"synthetic-domain"}`,
-			wantRequest: `{"sessionId":"synthetic-session"}`,
+			wantRequest: `{"sessionDomain":"synthetic-domain","sessionId":"synthetic-session"}`,
 			wantAnswer:  nil,
 		},
 	} {

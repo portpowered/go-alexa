@@ -30,7 +30,9 @@ result, err := session.Control(ctx, alexaapimodels.ControlRequest{
     Target:    camera,
     Namespace: alexaapimodels.FeatureNameRTCSession,
     Name:      alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
-    Payload:   alexaapimodels.ControlRTCSessionOfferPayload{SessionID: sessionID, SDP: offer},
+    Payload: alexaapimodels.ControlRTCSessionOfferPayload{
+        SessionID: sessionID, SessionDomain: sessionDomain, SDP: offer,
+    },
 })
 if err != nil {
     return err
@@ -43,6 +45,6 @@ for _, response := range result.FeatureControlResponses {
 }
 ```
 
-An accepted offer can come back without an answer, so handle that case. End the session with `FeatureOperationNameDisconnectSession` and the same session ID. An SDP holds IP addresses and session credentials, so keep it out of logs.
+Check that the camera lists the `initiateSessionWithOffer` operation first. Some cameras, such as Ring, report `rtcSession` without it, and Alexa answers their offers with `NOT_FOUND`. An Echo Show whose camera service is off answers `ENDPOINT_UNREACHABLE`. Alexa rejects a request without a session domain, but does not document its values. No live answer has been captured yet, so handle an accepted offer that comes back without one. End the session with `FeatureOperationNameDisconnectSession` and the same session ID. An SDP holds IP addresses and session credentials, so keep it out of logs.
 
 See the generated reference for the [feature control mutation](../../graphql/operations/mutation/setendpointfeatures/).

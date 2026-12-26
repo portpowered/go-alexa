@@ -109,19 +109,19 @@ type PowerLevelSetPayload struct {
 	PowerLevel int `json:"powerLevel"`
 }
 
-// RTCSessionDisconnectPayload Example: {"sessionId":"00000000-0000-4000-8000-000000000000"}
+// RTCSessionDisconnectPayload Example: {"sessionDomain":"synthetic-domain","sessionId":"00000000-0000-4000-8000-000000000000"}
 type RTCSessionDisconnectPayload struct {
-	SessionDomain string `json:"sessionDomain,omitempty"`
+	SessionDomain string `json:"sessionDomain"`
 	SessionId     string `json:"sessionId"`
 }
 
-// RTCSessionOfferPayload Example: {"offer":{"format":"SDP","value":"v=0"},"sessionId":"00000000-0000-4000-8000-000000000000"}
+// RTCSessionOfferPayload Example: {"offer":{"format":"SDP","value":"v=0"},"sessionDomain":"synthetic-domain","sessionId":"00000000-0000-4000-8000-000000000000"}
 type RTCSessionOfferPayload struct {
 	// Offer One side of a WebRTC negotiation. SDP is the only known format.
 	//
 	// Example: {"format":"SDP","value":"v=0"}
 	Offer         RTCSignalingMessage `json:"offer"`
-	SessionDomain string              `json:"sessionDomain,omitempty"`
+	SessionDomain string              `json:"sessionDomain"`
 	SessionId     string              `json:"sessionId"`
 }
 

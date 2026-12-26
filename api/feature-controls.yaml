@@ -286,13 +286,14 @@ components:
     RTCSessionOfferPayload:
       type: object
       additionalProperties: false
-      required: [sessionId, offer]
+      required: [sessionId, sessionDomain, offer]
       properties:
         sessionId: {type: string}
-        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        sessionDomain: {type: string}
         offer: {$ref: '#/components/schemas/RTCSignalingMessage'}
       example:
         sessionId: 00000000-0000-4000-8000-000000000000
+        sessionDomain: synthetic-domain
         offer:
           format: SDP
           value: "v=0"
@@ -300,10 +301,11 @@ components:
     RTCSessionDisconnectPayload:
       type: object
       additionalProperties: false
-      required: [sessionId]
+      required: [sessionId, sessionDomain]
       properties:
         sessionId: {type: string}
-        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        sessionDomain: {type: string}
       example:
         sessionId: 00000000-0000-4000-8000-000000000000
+        sessionDomain: synthetic-domain
       x-example-evidence: synthetic

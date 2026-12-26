@@ -99,18 +99,18 @@ components:
     RTCSessionOfferControlRequest:
       allOf:
         - $ref: '#/components/schemas/BaseFeatureRequest'
-      required: [sessionId, sdp]
+      required: [sessionId, sessionDomain, sdp]
       properties:
         sessionId: {type: string}
-        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        sessionDomain: {type: string}
         sdp: {type: string}
     RTCSessionDisconnectControlRequest:
       allOf:
         - $ref: '#/components/schemas/BaseFeatureRequest'
-      required: [sessionId]
+      required: [sessionId, sessionDomain]
       properties:
         sessionId: {type: string}
-        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        sessionDomain: {type: string}
     ThermostatControlRequest:
       allOf:
         - $ref: '#/components/schemas/BaseFeatureRequest'
