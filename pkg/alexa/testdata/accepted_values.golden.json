@@ -62,6 +62,24 @@
       }
     }
   ],
+  "synthetic-camera-controllable": [
+    {
+      "name": "rtcSession",
+      "operations": [
+        {
+          "name": "initiateSessionWithOffer"
+        },
+        {
+          "name": "disconnectSession"
+        }
+      ]
+    }
+  ],
+  "synthetic-camera-without-operations": [
+    {
+      "name": "rtcSession"
+    }
+  ],
   "synthetic-fan": [
     {
       "name": "toggle",

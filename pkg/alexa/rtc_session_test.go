@@ -5,7 +5,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -18,50 +19,41 @@ type rtcRoundTripper func(*http.Request) (*http.Response, error)
 func (f rtcRoundTripper) RoundTrip(request *http.Request) (*http.Response, error) { return f(request) }
 
 // TestControl_RTCSession checks the request that starts or ends a camera's
-// WebRTC session, and that an answer reaches the caller.
+// WebRTC session, and what the caller gets back, against golden files.
 func TestControl_RTCSession(t *testing.T) {
 	t.Parallel()
-
-	answer := &alexaapimodels.RTCSessionAnswer{
-		SessionID: "synthetic-session", SessionDomain: "synthetic-domain", Format: "SDP", SDP: "synthetic-answer",
-	}
 
 	for _, test := range []struct {
 		name            string
 		operation       alexaapimodels.FeatureOperationName
 		payload         interface{}
 		responsePayload string
-		wantRequest     string
-		wantAnswer      *alexaapimodels.RTCSessionAnswer
+		golden          string
 	}{
 		{
 			name:      "offer with an answer",
+			golden:    "rtc_session_answer.golden.json",
 			operation: alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
 			payload:   alexaapimodels.ControlRTCSessionOfferPayload{SessionID: "synthetic-session", SessionDomain: "", SDP: "synthetic-offer"},
 			responsePayload: `{"__typename":"AnswerGeneratedForSessionResponse","type":"AnswerGeneratedForSessionResponse",` +
 				`"sessionId":"synthetic-session","sessionDomain":"synthetic-domain","answer":{"format":"SDP","value":"synthetic-answer"}}`,
-			wantRequest: `{"offer":{"format":"SDP","value":"synthetic-offer"},"sessionDomain":"","sessionId":"synthetic-session"}`,
-			wantAnswer:  answer,
 		},
 		{
 			name:      "offer accepted without an answer",
+			golden:    "rtc_session_no_answer.golden.json",
 			operation: alexaapimodels.FeatureOperationNameInitiateSessionWithOffer,
 			payload: alexaapimodels.ControlRTCSessionOfferPayload{
 				SessionID: "synthetic-session", SessionDomain: "synthetic-domain", SDP: "synthetic-offer",
 			},
 			responsePayload: `null`,
-			wantRequest: `{"offer":{"format":"SDP","value":"synthetic-offer"},` +
-				`"sessionDomain":"synthetic-domain","sessionId":"synthetic-session"}`,
-			wantAnswer: nil,
 		},
 		{
 			name:      "disconnect",
+			golden:    "rtc_session_disconnect.golden.json",
 			operation: alexaapimodels.FeatureOperationNameDisconnectSession,
 			payload:   alexaapimodels.ControlRTCSessionDisconnectPayload{SessionID: "synthetic-session", SessionDomain: "synthetic-domain"},
 			responsePayload: `{"__typename":"SessionDisconnectedResponse","type":"SessionDisconnectedResponse",` +
 				`"sessionId":"synthetic-session","sessionDomain":"synthetic-domain"}`,
-			wantRequest: `{"sessionDomain":"synthetic-domain","sessionId":"synthetic-session"}`,
-			wantAnswer:  nil,
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -79,20 +71,42 @@ func TestControl_RTCSession(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if sent.EndpointID != "synthetic-camera" || sent.FeatureName != "rtcSession" ||
-				sent.OperationName != string(test.operation) || string(sent.Payload) != test.wantRequest {
-				t.Errorf("sent %+v with payload %s, want payload %s", sent, sent.Payload, test.wantRequest)
-			}
-
-			if len(response.FeatureControlResponses) != 1 || response.FeatureControlResponses[0].Code != "SUCCESS" {
-				t.Fatalf("responses = %+v", response.FeatureControlResponses)
-			}
-
-			got, _ := response.FeatureControlResponses[0].ResponsePayload.(*alexaapimodels.RTCSessionAnswer)
-			if !reflect.DeepEqual(got, test.wantAnswer) {
-				t.Errorf("answer = %+v, want %+v", got, test.wantAnswer)
-			}
+			compareRTCGolden(t, filepath.Join("testdata", test.golden), rtcExchange{Sent: sent, Received: response.FeatureControlResponses})
 		})
+	}
+}
+
+// rtcExchange is what went to Alexa and what the caller got back.
+type rtcExchange struct {
+	Sent     rtcControlRequest                           `json:"sent"`
+	Received []alexaapimodels.FeatureControlResponseItem `json:"received"`
+}
+
+// compareRTCGolden compares an exchange with a golden file.
+// Set ALEXA_UPDATE_GOLDEN=1 to rewrite it.
+func compareRTCGolden(t *testing.T, path string, exchange rtcExchange) {
+	t.Helper()
+
+	got, err := json.MarshalIndent(exchange, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if os.Getenv("ALEXA_UPDATE_GOLDEN") != "" {
+		err = os.WriteFile(path, append(got, '\n'), 0o600)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	//nolint:gosec // The path points to a checked-in synthetic fixture.
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if strings.TrimSpace(string(want)) != string(got) {
+		t.Errorf("exchange differs from %s:\n%s", path, got)
 	}
 }
 
