@@ -21,22 +21,28 @@ func TestInstanceOperationsComeFromEitherList(t *testing.T) {
 			"featureOperations":[{"name":"setMode","verificationsRequired":[{"type":"CONFIRMATION"}]}]},
 		{"name":"toggle","instance":"Both","operations":[{"name":"turnOn"}],
 			"featureOperations":[{"name":"turnOff"}]},
+		{"name":"toggle","instance":"Swing","featureOperations":[{"name":"turnOn"}]},
+		{"name":"action","instance":"Clean","featureOperations":[{"name":"invokeAction"}]},
+		{"name":"percentage","instance":"Percentage","featureOperations":[{"name":"reportState"}]},
 		{"name":"action","instance":"Neither"},
+		{"name":"mode","featureOperations":[{"name":"setMode"}]},
 		{"name":"rtcSession","operations":[],
 			"featureOperations":[{"name":"initiateSessionWithOffer"}]}]}`
 
-	want := map[string][]string{"Fan.Speed": {"setRangeValue"}, "Door": {"setMode"}, "Both": {"turnOn"}, "Neither": {}, "": {}}
+	want := map[string][]string{
+		"Fan.Speed": {"setRangeValue"}, "Door": {"setMode"}, "Both": {"turnOn"}, "Neither": {}, "": {},
+		"Swing": {"turnOn"}, "Clean": {"invokeAction"}, "Percentage": {},
+	}
 	check := func(t *testing.T, endpoint *alexaapimodels.Endpoint, verified bool) {
 		t.Helper()
 
 		got := make(map[string][]string)
 
 		for _, feature := range endpoint.Features {
-			if feature.Instance == "" && feature.Name != alexaapimodels.FeatureNameRTCSession {
-				continue
+			if got[feature.Instance] == nil {
+				got[feature.Instance] = []string{}
 			}
 
-			got[feature.Instance] = []string{}
 			for _, operation := range feature.Operations {
 				got[feature.Instance] = append(got[feature.Instance], operation.Name)
 
