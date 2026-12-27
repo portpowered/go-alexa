@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 
@@ -369,6 +370,12 @@ func (c *Session) mergeEndpointWithStates(
 			})
 		}
 
+		if len(operations) == 0 && isMultiInstance(feature) {
+			for _, op := range gqlFeature.FeatureOperations {
+				operations = append(operations, alexaapimodels.FeatureOperation{Name: op.Name})
+			}
+		}
+
 		feature.Operations = operations
 
 		// Convert properties with states
@@ -484,6 +491,15 @@ func (c *Session) mergeEndpointWithoutStates(
 			})
 		}
 
+		if len(operations) == 0 && isMultiInstance(feature) {
+			for _, op := range gqlFeature.FeatureOperations {
+				operations = append(operations, alexaapimodels.FeatureOperation{
+					Name:                 op.Name,
+					VerificationRequired: len(op.VerificationsRequired) > 0,
+				})
+			}
+		}
+
 		feature.Operations = operations
 
 		graphqlFeaturesMap[featureIdentity(feature)] = feature
@@ -494,6 +510,17 @@ func (c *Session) mergeEndpointWithoutStates(
 	indexLegacyCapabilities(gqlEndpoint.LegacyAppliance.Capabilities).enrichAll(unified.Features)
 
 	return unified
+}
+
+// isMultiInstance reports whether the feature is one a device can have several
+// times. Alexa often leaves the operations of these out, so discovery also reads
+// their featureOperations. It does not for other features: a camera without
+// operations, such as a Ring camera, answers a video offer with NOT_FOUND.
+func isMultiInstance(feature alexaapimodels.Feature) bool {
+	return feature.Instance != "" && slices.Contains([]alexaapimodels.FeatureName{
+		alexaapimodels.FeatureNameMode, alexaapimodels.FeatureNameRange, alexaapimodels.FeatureNameToggle,
+		alexaapimodels.FeatureNamePercentage, alexaapimodels.FeatureNameAction,
+	}, feature.Name)
 }
 
 func (c *Session) convertListEndpoint(
