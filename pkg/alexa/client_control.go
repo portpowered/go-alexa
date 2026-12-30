@@ -73,12 +73,12 @@ func (c *Session) Control(
 		return c.controlThermostat(ctx, req)
 	default:
 		return &alexaapimodels.ControlResponse{
-				Errors: []alexaapimodels.FeatureControlError{
-					{Message: fmt.Sprintf("unknown namespace: %s", req.Namespace)},
-				},
-			}, &alexaapimodels.BadRequestError{
-				Message: fmt.Sprintf("unknown namespace: %s", req.Namespace),
-			}
+			Errors: []alexaapimodels.FeatureControlError{
+				{Message: fmt.Sprintf("unknown namespace: %s", req.Namespace)},
+			},
+		}, &alexaapimodels.BadRequestError{
+			Message: fmt.Sprintf("unknown namespace: %s", req.Namespace),
+		}
 	}
 }
 
@@ -1168,39 +1168,23 @@ func (c *Session) controlInterfaceVolume(
 	name alexaapimodels.FeatureOperationName,
 	volumeReq *alexamodels.VolumeControlRequest,
 ) (*alexaapimodels.ControlResponse, error) {
-	operation, value, err := volumeInterfaceOperation(name, volumeReq)
-	if err != nil {
-		return nil, err
+	// volumeRequestFromControl accepts only these two operations and sets the value that each needs.
+	var payload any
+	if volumeReq.SetVolume {
+		payload = alexamodels.SpeakerSetVolumePayload{Volume: *volumeReq.Volume}
+	} else {
+		payload = alexamodels.SpeakerAdjustVolumePayload{VolumeDelta: *volumeReq.Delta}
 	}
 
-	request := &alexamodels.InterfaceMessageRequest{
+	err := c.restClient.SendInterfaceMessage(ctx, &alexamodels.InterfaceMessageRequest{
 		Endpoint:      endpoint,
 		FeatureName:   string(alexaapimodels.FeatureNameSpeaker),
-		OperationName: string(operation),
-		Payload:       alexamodels.SpeakerSetVolumePayload{Volume: value},
-	}
-
-	err = c.restClient.SendInterfaceMessage(ctx, request)
+		OperationName: string(name),
+		Payload:       payload,
+	})
 	if err != nil {
 		return nil, err
 	}
 
 	return &alexaapimodels.ControlResponse{}, nil
-}
-
-func volumeInterfaceOperation(
-	name alexaapimodels.FeatureOperationName,
-	volumeReq *alexamodels.VolumeControlRequest,
-) (alexaapimodels.FeatureOperationName, int, error) {
-	//nolint:exhaustive // The volume handler supports only set and adjust operations.
-	switch name {
-	case alexaapimodels.FeatureOperationNameSetVolume:
-		return alexaapimodels.FeatureOperationNameSetVolume, *volumeReq.Volume, nil
-	case alexaapimodels.FeatureOperationNameAdjustVolume:
-		return alexaapimodels.FeatureOperationNameAdjustVolume, *volumeReq.Delta, nil
-	default:
-		return "", 0, &alexaapimodels.BadRequestError{
-			Message: fmt.Sprintf("unknown operation name for volume: %s", name),
-		}
-	}
 }
