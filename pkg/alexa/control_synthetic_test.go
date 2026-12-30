@@ -438,6 +438,14 @@ func TestSyntheticRESTFeatureWireBodies(t *testing.T) {
 			want:      map[string]any{"volume": float64(0)},
 		},
 		{
+			name:      "volume adjust sends the delta",
+			feature:   m.FeatureNameSpeaker,
+			operation: m.FeatureOperationNameAdjustVolume,
+			payload:   m.ControlVolumeAdjustPayload{Delta: -4},
+			path:      "/v2/endpoints/synthetic-endpoint/interfaces/speaker/adjustVolume/",
+			want:      map[string]any{"volumeDelta": float64(-4)},
+		},
+		{
 			name:      "playback pause sends empty object",
 			feature:   m.FeatureNamePlayback,
 			operation: m.FeatureOperationNamePause,
