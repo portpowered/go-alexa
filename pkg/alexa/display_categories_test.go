@@ -1,3 +1,4 @@
+//nolint:testpackage // Checks the private converters directly.
 package alexa
 
 import (
