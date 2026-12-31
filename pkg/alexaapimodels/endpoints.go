@@ -55,6 +55,9 @@ type Endpoint struct {
 type DisplayCategories struct {
 	Primary   EndpointDisplayCategory   `json:"primary,omitempty"`
 	Secondary []EndpointDisplayCategory `json:"secondary,omitempty"`
+	// ReportedPrimary is the primary category exactly as Alexa sent it. Primary is OTHER both for
+	// that category and for one this library does not know, and only this field tells them apart.
+	ReportedPrimary string `json:"reportedPrimary,omitempty"`
 }
 
 // NameValue represents a name-value pair with type information.
