@@ -683,8 +683,9 @@ func convertListEndpointDisplayCategories(
 	}
 
 	return alexaapimodels.DisplayCategories{
-		Primary:   mapCategory(inputs.Primary.Value),
-		Secondary: secondaryCategories,
+		Primary:         mapCategory(inputs.Primary.Value),
+		Secondary:       secondaryCategories,
+		ReportedPrimary: inputs.Primary.Value,
 	}
 }
 
@@ -699,8 +700,9 @@ func convertDisplayCategories(
 	}
 
 	return alexaapimodels.DisplayCategories{
-		Primary:   mapCategory(inputs.Primary.Value),
-		Secondary: secondaryCategories,
+		Primary:         mapCategory(inputs.Primary.Value),
+		Secondary:       secondaryCategories,
+		ReportedPrimary: inputs.Primary.Value,
 	}
 }
 
