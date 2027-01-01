@@ -40,6 +40,9 @@ coverage.html
 references/
 # Local account credentials
 cmd/examples/terminal-ui/config.json
+.alexa-harness/
+# Local APK used for protocol decompilation
+alexa.apk
 
 # Local live-service recordings can include credentials and account data.
 test/functional/test_captures_*/

@@ -1,7 +1,7 @@
 # Inventory of the pinned external network codec, not a provider-issued schema.
 dependency: golang.org/x/net/http2
 module: golang.org/x/net
-version: v0.47.0
+version: v0.50.0
 contract: RFC 9113 HTTP/2 over TLS
 evidence: implementation-derived
 source:
