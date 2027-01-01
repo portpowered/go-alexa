@@ -4,14 +4,18 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"io"
 	"maps"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/portpowered/go-alexa/pkg/alexaapimodels"
 	alexamodels "github.com/portpowered/go-alexa/pkg/dependencymodels"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/hpack"
@@ -205,5 +209,139 @@ func TestSilentlyDeadConnectionEndsTheStream(t *testing.T) {
 		}
 	case <-time.After(streamTestTimeout):
 		t.Fatal("the dead connection was not noticed")
+	}
+}
+
+// connectTo opens an event stream to a local HTTP/2 server that answers with handler.
+// The returned channel yields once for each closed socket.
+func connectTo(t *testing.T, handler http.HandlerFunc) (*HTTP2Connection, <-chan struct{}, error) {
+	t.Helper()
+
+	closed := make(chan struct{}, 1)
+	server := httptest.NewUnstartedServer(handler)
+	server.EnableHTTP2 = true
+	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateClosed {
+			closed <- struct{}{}
+		}
+	}
+	server.StartTLS()
+	t.Cleanup(server.Close)
+
+	connection := http2Connection(WithAuthority(server.Listener.Addr().String()), WithTokenGetter(
+		func(context.Context) (string, error) { return "synthetic-token", nil },
+	))
+
+	roots := x509.NewCertPool()
+	roots.AddCert(server.Certificate())
+	connection.transport.TLSClientConfig.RootCAs = roots
+
+	return connection, closed, connection.Connect(t.Context())
+}
+
+func TestEndedConnectionClosesItsSocket(t *testing.T) {
+	t.Parallel()
+
+	for _, status := range []int{http.StatusOK, http.StatusForbidden} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			t.Parallel()
+
+			connection, closed, err := connectTo(t, func(writer http.ResponseWriter, request *http.Request) {
+				writer.WriteHeader(status)
+
+				if status == http.StatusOK {
+					_ = http.NewResponseController(writer).Flush()
+
+					<-request.Context().Done()
+				}
+			})
+			if (err == nil) != (status == http.StatusOK) {
+				t.Fatal(err)
+			}
+
+			if status == http.StatusOK {
+				select {
+				case <-closed:
+					t.Fatal("the idle limit closed an open stream")
+				case <-time.After(eventIdleConnTimeout + 500*time.Millisecond):
+				}
+			}
+
+			err = connection.Close()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			select {
+			case <-closed:
+			case <-time.After(streamTestTimeout):
+				t.Fatal("the socket stayed open")
+			}
+		})
+	}
+}
+
+// endedConnection has queued events and then the end of its stream.
+func endedConnection(events int) *HTTP2Connection {
+	connection := http2Connection()
+
+	for range events {
+		connection.messageChan <- new(alexaapimodels.Event)
+	}
+
+	connection.reportStreamError(alexaapimodels.NewConnectionError("connection closed by server", nil))
+
+	return connection
+}
+
+func TestEventsBeforeTheEndAreDelivered(t *testing.T) {
+	t.Parallel()
+
+	const events = 20
+
+	connection := endedConnection(events)
+	timeout := time.AfterFunc(streamTestTimeout, func() { _ = connection.Close() })
+
+	t.Cleanup(func() { timeout.Stop(); _ = connection.Close() })
+
+	for index := range events {
+		_, err := connection.Receive()
+		if err != nil {
+			t.Fatalf("event %d was lost: %v", index, err)
+		}
+	}
+
+	_, err := connection.Receive()
+	if !alexaapimodels.IsConnectionError(err) {
+		t.Fatalf("the end was not reported: %v", err)
+	}
+}
+
+func TestReceiveSurvivesAConcurrentClose(t *testing.T) {
+	t.Parallel()
+
+	const rounds, events = 2000, 50
+
+	for range rounds {
+		connection := endedConnection(events)
+		done := make(chan struct{})
+
+		go func() {
+			defer close(done)
+
+			for {
+				_, err := connection.Receive()
+				if err != nil {
+					return
+				}
+			}
+		}()
+
+		err := connection.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		<-done
 	}
 }

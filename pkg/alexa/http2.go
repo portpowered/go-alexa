@@ -39,6 +39,9 @@ const (
 	// PING frame, and fails when no answer arrives within eventPingTimeout.
 	eventReadIdleTimeout = 60 * time.Second
 	eventPingTimeout     = 15 * time.Second
+	// Each connection has its own transport, so nothing reuses its socket once the
+	// stream ends. Without a limit, the PING probe would keep that socket open forever.
+	eventIdleConnTimeout = 2 * time.Second
 
 	// Skipped reports at most skippedKindLimit kinds, and the rest as skippedKindOther.
 	// skippedKindUnreadable is input whose kind could not be read either.
@@ -66,6 +69,7 @@ type HTTP2Connection struct {
 	responseReader *bufio.Reader
 	messageChan    chan *alexaapimodels.Event
 	errChan        chan error
+	pendingErr     error
 	boundary       string
 	closed         bool
 	channelsClosed bool
@@ -104,6 +108,7 @@ func http2Connection(opts ...HTTP2ConnectionOption) *HTTP2Connection {
 		AllowHTTP:       false,
 		ReadIdleTimeout: eventReadIdleTimeout,
 		PingTimeout:     eventPingTimeout,
+		IdleConnTimeout: eventIdleConnTimeout,
 	}
 
 	conn := &HTTP2Connection{
@@ -244,6 +249,11 @@ func (c *HTTP2Connection) Receive() (*alexaapimodels.Event, error) {
 		return nil, alexaapimodels.NewClosedError("cannot receive: connection is closed")
 	}
 
+	pending := c.swapPendingError(nil)
+	if pending != nil {
+		return c.queuedEventBefore(pending)
+	}
+
 	select {
 	case msg, ok := <-c.messageChan:
 		if !ok {
@@ -256,10 +266,37 @@ func (c *HTTP2Connection) Receive() (*alexaapimodels.Event, error) {
 			return nil, alexaapimodels.NewClosedError("error channel closed")
 		}
 
-		return nil, err
+		return c.queuedEventBefore(err)
 	case <-c.ctx.Done():
 		return nil, alexaapimodels.NewClosedError("context cancelled")
 	}
+}
+
+// queuedEventBefore returns an event that arrived before streamErr, and keeps the error
+// for the next Receive. It returns streamErr once no event is queued.
+func (c *HTTP2Connection) queuedEventBefore(streamErr error) (*alexaapimodels.Event, error) {
+	select {
+	case msg, ok := <-c.messageChan:
+		if ok {
+			_ = c.swapPendingError(streamErr)
+
+			return msg, nil
+		}
+	default:
+	}
+
+	return nil, streamErr
+}
+
+// swapPendingError returns the error that Receive kept, and puts next in its place.
+func (c *HTTP2Connection) swapPendingError(next error) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	pending := c.pendingErr
+	c.pendingErr = next
+
+	return pending
 }
 
 // Send sends a message through the connection

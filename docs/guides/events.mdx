@@ -35,7 +35,7 @@ for {
 
 `Receive` blocks until an event arrives or the stream closes. Close the connection when finished; closing the session also closes any open streams. Known event types are decoded into typed values.
 
-The stream ends with an error when Amazon closes it, when it refuses the access token, or when the connection dies without a reset. To notice the last case, a connection that stays silent for 60 seconds is probed with an HTTP/2 PING frame, and fails after 15 seconds without an answer. A transport set with `WithEventTransport` needs its own probe. The SDK does not reconnect.
+The stream ends with an error when Amazon closes it, when it refuses the access token, or when the connection dies without a reset. To notice the last case, a connection that stays silent for 60 seconds is probed with an HTTP/2 PING frame, and fails after 15 seconds without an answer. Two seconds after the stream ends, its socket closes. A transport set with `WithEventTransport` needs its own probe and its own idle limit. The SDK does not reconnect.
 
 An update that can't be read doesn't hide the others in the same message. `connection.Skipped()` counts such updates by kind, without payloads or endpoint IDs.
 
