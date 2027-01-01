@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -33,6 +34,17 @@ const (
 	eventErrorBodyMaxBytes   = 512
 	directiveBufferSize      = 64
 	avsDirectiveMaxLineBytes = 8 << 20
+
+	// A connection that stays silent for eventReadIdleTimeout is probed with an HTTP/2
+	// PING frame, and fails when no answer arrives within eventPingTimeout.
+	eventReadIdleTimeout = 60 * time.Second
+	eventPingTimeout     = 15 * time.Second
+
+	// Skipped reports at most skippedKindLimit kinds, and the rest as skippedKindOther.
+	// skippedKindUnreadable is input whose kind could not be read either.
+	skippedKindLimit      = 32
+	skippedKindOther      = "other"
+	skippedKindUnreadable = "unreadable"
 )
 
 // HTTP2Connection implements the alexa.Connection interface for HTTP/2 event streaming.
@@ -60,6 +72,7 @@ type HTTP2Connection struct {
 	lastPing       time.Time
 	owner          *Session
 	directiveChan  chan *alexaapimodels.Directive
+	skipped        map[string]int
 }
 
 // HTTP2ConnectionOption is a function that configures an HTTP2Connection.
@@ -88,7 +101,9 @@ func http2Connection(opts ...HTTP2ConnectionOption) *HTTP2Connection {
 			InsecureSkipVerify: false,
 			MinVersion:         tls.VersionTLS12,
 		},
-		AllowHTTP: false,
+		AllowHTTP:       false,
+		ReadIdleTimeout: eventReadIdleTimeout,
+		PingTimeout:     eventPingTimeout,
 	}
 
 	conn := &HTTP2Connection{
@@ -413,16 +428,56 @@ func (c *HTTP2Connection) readStreamEvents(reader *bufio.Reader) ([]*alexaapimod
 	{
 		err := json.Unmarshal([]byte(line), &directiveMessage)
 		if err != nil {
+			c.countSkipped(rawDirectiveKind(line))
+
 			return nil, true
 		}
 	}
 
-	parsedEvents, err := parseDirectiveMessages(&directiveMessage)
-	if err != nil {
-		return nil, true
+	parsedEvents, skipped := readableEvents(&directiveMessage)
+	if len(parsedEvents) == 0 && len(skipped) == 0 {
+		c.countSkipped(rawDirectiveKind(line))
+	}
+
+	for _, kind := range skipped {
+		c.countSkipped(kind)
 	}
 
 	return parsedEvents, true
+}
+
+// Skipped returns how many updates this connection received but could not turn into
+// events, by kind. A kind is a metric name, or "Namespace/Name" for a directive that
+// carries no rendering updates. It never contains payloads or endpoint IDs.
+func (c *HTTP2Connection) Skipped() map[string]int {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+
+	return maps.Clone(c.skipped)
+}
+
+func (c *HTTP2Connection) countSkipped(kind string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.skipped == nil {
+		c.skipped = make(map[string]int)
+	}
+
+	if _, known := c.skipped[kind]; !known && len(c.skipped) >= skippedKindLimit {
+		kind = skippedKindOther
+	}
+
+	c.skipped[kind]++
+}
+
+func rawDirectiveKind(line string) string {
+	directive, ok := parseRawDirective([]byte(line))
+	if !ok {
+		return skippedKindUnreadable
+	}
+
+	return directive.Header.Namespace + "/" + directive.Header.Name
 }
 
 func (c *HTTP2Connection) dispatchRawDirectiveLine(line string) {

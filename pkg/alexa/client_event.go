@@ -223,6 +223,41 @@ func parseDirectiveMessages(message *alexamodels.DirectiveMessage) ([]*alexaapim
 	return events, nil
 }
 
+// readableEvents converts the rendering updates that can be read and names the kinds of
+// the others, so that one unknown update does not discard its neighbors.
+func readableEvents(message *alexamodels.DirectiveMessage) ([]*alexaapimodels.Event, []string) {
+	if message.Directive == nil || message.Directive.Header == nil || message.Directive.Payload == nil {
+		return nil, nil
+	}
+
+	var skipped []string
+
+	events := make([]*alexaapimodels.Event, 0, len(message.Directive.Payload.RenderingUpdates))
+	for _, update := range message.Directive.Payload.RenderingUpdates {
+		event, err := parseEventResourceMetadata(message.Directive.Header.MessageId, update.ResourceMetadata)
+		if err != nil {
+			skipped = append(skipped, metricKind(update.ResourceMetadata))
+
+			continue
+		}
+
+		events = append(events, event)
+	}
+
+	return events, skipped
+}
+
+func metricKind(resourceMetadata string) string {
+	var metadata alexamodels.ResourceMetadataPayload
+
+	err := json.Unmarshal([]byte(resourceMetadata), &metadata)
+	if err != nil || metadata.MetricName == "" {
+		return skippedKindUnreadable
+	}
+
+	return metadata.MetricName
+}
+
 func parseEventResourceMetadata(messageID, resourceMetadataStr string) (*alexaapimodels.Event, error) {
 	// Parse resourceMetadata JSON string
 	var resourceMetadata alexamodels.ResourceMetadataPayload
