@@ -1,0 +1,18 @@
+[
+  {
+    "source": "synthetic",
+    "operation": "normalizeAnswer",
+    "offer": "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=recvonly\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=recvonly\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=sendrecv\r\na=sctp-port:5000\r\n",
+    "answer": "v=0\r\no=- 2 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=sendrecv\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=sendrecv\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=sendrecv\r\na=sctp-port:5000\r\n",
+    "expected": "v=0\r\no=- 2 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=sendonly\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=sendonly\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=sendrecv\r\na=sctp-port:5000\r\n"
+  },
+  {
+    "source": "synthetic",
+    "operation": "ptzDirective",
+    "instance": "Camera.Pan",
+    "delta": -1,
+    "messageId": "synthetic-ptz-message",
+    "correlationToken": "synthetic-correlation",
+    "expected": "{\"directive\":{\"header\":{\"namespace\":\"Alexa.RangeController\",\"name\":\"AdjustRangeValue\",\"messageId\":\"synthetic-ptz-message\",\"instance\":\"Camera.Pan\",\"payloadVersion\":\"3\",\"correlationToken\":\"synthetic-correlation\"},\"payload\":{\"rangeValueDelta\":-1,\"rangeValueDeltaDefault\":false}}}"
+  }
+]

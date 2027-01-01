@@ -98,6 +98,79 @@ paths:
           description: Expected keepalive response; no body is decoded.
         default:
           $ref: '#/components/responses/UnhandledResponse'
+  /v20160207/events:
+    post:
+      tags:
+      - Event stream
+      operationId: sendAVSEvent
+      summary: Send an AVS event and return any synchronous directives
+      description: |
+        Posts a single metadata multipart part containing an AVSEvent envelope.
+        A 200 response may carry directives synchronously; 204 means accepted
+        with no immediate directives. This is implementation-derived and
+        validated only by synthetic replay.
+      servers:
+      - url: https://alexa.na.gateway.devices.a2z.com
+      - url: https://alexa.eu.gateway.devices.a2z.com
+      - url: https://alexa.fe.gateway.devices.a2z.com
+      security:
+      - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [metadata]
+              properties:
+                metadata:
+                  type: string
+            example:
+              metadata: '{"event":{"header":{"namespace":"Alexa.Camera.LiveViewController","name":"RequestStartLiveView","messageId":"synthetic-event-message","payloadVersion":"2.2"},"payload":{"sessionType":"SINGLEVIEW","requestId":"synthetic-request","targets":["amzn1.alexa.endpoint.synthetic-camera"],"deviceRequestStartTime":"2027-01-01T00:00:00.000Z"}}}'
+            x-example-evidence: synthetic
+      responses:
+        '200':
+          description: Event accepted with synchronous directives encoded in the response body.
+        '204':
+          description: Event accepted with no synchronous directives.
+        default:
+          $ref: '#/components/responses/UnhandledResponse'
+  /v1/devices/@self/capabilities:
+    put:
+      tags:
+      - Event stream
+      operationId: publishCapabilities
+      summary: Publish viewer AVS capabilities for this device
+      description: |
+        Replaces the device's published AVS capability document. The body is
+        the implementation-derived viewer capabilities envelope.
+      security:
+      - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+            example:
+              envelopeVersion: '20160207'
+              legacyFlags: {}
+              capabilities:
+              - type: AlexaInterface
+                interface: Alexa.Camera.LiveViewController
+                version: '2.2'
+                configurations:
+                  supportedDisplayModes: [FULL_SCREEN]
+                  supportedTalkModes: [PRESS_AND_HOLD]
+            x-example-evidence: synthetic
+      responses:
+        '200':
+          description: Capabilities published.
+        '204':
+          description: Capabilities published with no content.
+        default:
+          $ref: '#/components/responses/UnhandledResponse'
 components:
   securitySchemes:
     BearerToken:

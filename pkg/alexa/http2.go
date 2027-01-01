@@ -4,13 +4,16 @@ package alexa
 // It manages connection lifecycle, reconnection, and event streaming.
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"strings"
 	"sync"
 	"time"
@@ -22,10 +25,14 @@ import (
 )
 
 const (
-	eventMessageBufferSize = 100
-	eventErrorBufferSize   = 10
-	connectionWorkerCount  = 2
-	keepaliveInterval      = 299 * time.Second
+	eventMessageBufferSize   = 100
+	eventErrorBufferSize     = 10
+	connectionWorkerCount    = 2
+	keepaliveInterval        = 299 * time.Second
+	eventSendTimeout         = 20 * time.Second
+	eventErrorBodyMaxBytes   = 512
+	directiveBufferSize      = 64
+	avsDirectiveMaxLineBytes = 8 << 20
 )
 
 // HTTP2Connection implements the alexa.Connection interface for HTTP/2 event streaming.
@@ -51,6 +58,8 @@ type HTTP2Connection struct {
 	closed         bool
 	channelsClosed bool
 	lastPing       time.Time
+	owner          *Session
+	directiveChan  chan *alexaapimodels.Directive
 }
 
 // HTTP2ConnectionOption is a function that configures an HTTP2Connection.
@@ -309,6 +318,10 @@ func (c *HTTP2Connection) Close() error {
 
 	c.mu.Unlock()
 
+	if c.owner != nil {
+		c.owner.untrackEventConnection(c)
+	}
+
 	return nil
 }
 
@@ -338,25 +351,23 @@ func (c *HTTP2Connection) processMessages() {
 				return
 			}
 
-			parsedEvent, continueReading := c.readStreamEvent(reader)
+			parsedEvents, continueReading := c.readStreamEvents(reader)
 			if !continueReading {
 				return
 			}
 
-			if parsedEvent == nil {
-				continue
-			}
-
-			select {
-			case c.messageChan <- parsedEvent:
-			case <-c.ctx.Done():
-				return
+			for _, parsedEvent := range parsedEvents {
+				select {
+				case c.messageChan <- parsedEvent:
+				case <-c.ctx.Done():
+					return
+				}
 			}
 		}
 	}
 }
 
-func (c *HTTP2Connection) readStreamEvent(reader *bufio.Reader) (*alexaapimodels.Event, bool) {
+func (c *HTTP2Connection) readStreamEvents(reader *bufio.Reader) ([]*alexaapimodels.Event, bool) {
 	framing := apiroutes.DirectiveFraming
 
 	line, err := reader.ReadString(framing.LineDelimiter)
@@ -394,6 +405,8 @@ func (c *HTTP2Connection) readStreamEvent(reader *bufio.Reader) (*alexaapimodels
 		return nil, true
 	}
 
+	c.dispatchRawDirectiveLine(line)
+
 	// Decode the implementation-derived directive model. The schema does not
 	// claim to be a provider-verified contract.
 	var directiveMessage alexamodels.DirectiveMessage
@@ -404,12 +417,191 @@ func (c *HTTP2Connection) readStreamEvent(reader *bufio.Reader) (*alexaapimodels
 		}
 	}
 
-	parsedEvent, err := parseDirectiveMessage(&directiveMessage)
+	parsedEvents, err := parseDirectiveMessages(&directiveMessage)
 	if err != nil {
 		return nil, true
 	}
 
-	return parsedEvent, true
+	return parsedEvents, true
+}
+
+func (c *HTTP2Connection) dispatchRawDirectiveLine(line string) {
+	if c.directiveChan == nil || !strings.HasPrefix(strings.TrimSpace(line), "{") {
+		return
+	}
+
+	directive, ok := parseRawDirective([]byte(line))
+	if !ok {
+		return
+	}
+
+	select {
+	case c.directiveChan <- directive:
+	default:
+	}
+}
+
+func parseRawDirective(data []byte) (*alexaapimodels.Directive, bool) {
+	var message alexamodels.AVSDirectiveMessage
+	if err := json.Unmarshal(data, &message); err != nil {
+		return nil, false
+	}
+
+	if message.Directive.Header.Namespace == "" || message.Directive.Header.Name == "" {
+		return nil, false
+	}
+
+	directive := wireDirectiveToPublic(message.Directive)
+	return &directive, true
+}
+
+func parseDirectiveResponseBody(body []byte, contentType string) []alexaapimodels.Directive {
+	var directives []alexaapimodels.Directive
+
+	appendBody := func(data []byte) {
+		trimmed := bytes.TrimSpace(data)
+		if len(trimmed) == 0 {
+			return
+		}
+
+		if directive, ok := parseRawDirective(trimmed); ok {
+			directives = append(directives, *directive)
+			return
+		}
+
+		scanner := bufio.NewScanner(bytes.NewReader(trimmed))
+		scanner.Buffer(make([]byte, 0, 64*1024), avsDirectiveMaxLineBytes)
+
+		for scanner.Scan() {
+			line := strings.TrimSpace(scanner.Text())
+			if directive, ok := parseRawDirective([]byte(line)); ok {
+				directives = append(directives, *directive)
+			}
+		}
+	}
+
+	mediaType := strings.ToLower(contentType)
+	if strings.HasPrefix(mediaType, "multipart/") {
+		if boundaryIndex := strings.Index(mediaType, "boundary="); boundaryIndex >= 0 {
+			boundary := strings.Trim(strings.TrimSpace(contentType[boundaryIndex+len("boundary="):]), `"`)
+			reader := multipart.NewReader(bytes.NewReader(body), boundary)
+			for {
+				part, err := reader.NextPart()
+				if err != nil {
+					break
+				}
+
+				partBody, _ := io.ReadAll(part)
+				_ = part.Close()
+				appendBody(partBody)
+			}
+
+			if len(directives) > 0 {
+				return directives
+			}
+		}
+	}
+
+	appendBody(body)
+	return directives
+}
+
+// SendEvent posts one AVS event using the event POST route and returns any
+// directives carried in the synchronous response or dispatched to a sink.
+func (c *HTTP2Connection) SendEvent(
+	ctx context.Context,
+	req alexaapimodels.SendEventRequest,
+) (*alexaapimodels.SendEventResponse, error) {
+	normalized, err := normalizeSendEventRequest(req)
+	if err != nil {
+		return nil, err
+	}
+
+	envelope, err := sendEventRequestToWire(normalized)
+	if err != nil {
+		return nil, err
+	}
+
+	metadata, err := json.Marshal(envelope)
+	if err != nil {
+		return nil, &alexaapimodels.BadRequestError{Message: "encode event metadata", Err: err}
+	}
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	if err := writer.SetBoundary("go-alexa-event-" + normalized.MessageID); err != nil {
+		return nil, &alexaapimodels.BadRequestError{Message: "set event multipart boundary", Err: err}
+	}
+	partHeader := make(textproto.MIMEHeader)
+	partHeader.Set("Content-Disposition", `form-data; name="metadata"`)
+	partHeader.Set("Content-Type", "application/json")
+	part, err := writer.CreatePart(partHeader)
+	if err != nil {
+		return nil, &alexaapimodels.BadRequestError{Message: "create event metadata part", Err: err}
+	}
+
+	if _, err := part.Write(metadata); err != nil {
+		return nil, &alexaapimodels.BadRequestError{Message: "write event metadata part", Err: err}
+	}
+
+	if err := writer.Close(); err != nil {
+		return nil, &alexaapimodels.BadRequestError{Message: "close event metadata body", Err: err}
+	}
+
+	token, err := c.getToken(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	postCtx, cancel := context.WithTimeout(ctx, eventSendTimeout)
+	defer cancel()
+
+	url := fmt.Sprintf("https://%s%s", c.authority, apiroutes.PathSendAVSEvent)
+	httpReq, err := http.NewRequestWithContext(postCtx, apiroutes.MethodSendAVSEvent, url, bytes.NewReader(body.Bytes()))
+	if err != nil {
+		return nil, &alexaapimodels.NetworkError{Message: "create event request", Err: err}
+	}
+
+	httpReq.Header.Set(apiroutes.HeaderAuthorization, "Bearer "+token)
+	httpReq.Header.Set(apiroutes.HeaderContentType, writer.FormDataContentType())
+	httpReq.Header.Set(apiroutes.HeaderAccept, "*/*")
+
+	response, err := c.client.Do(httpReq)
+	if err != nil {
+		return nil, &alexaapimodels.NetworkError{Message: "post AVS event", Err: err}
+	}
+
+	defer func() { _ = response.Body.Close() }()
+
+	responseBody, err := io.ReadAll(response.Body)
+	if err != nil {
+		return nil, &alexaapimodels.NetworkError{Message: "read AVS event response", Err: err}
+	}
+
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		truncated := strings.TrimSpace(string(responseBody))
+		if len(truncated) > eventErrorBodyMaxBytes {
+			truncated = truncated[:eventErrorBodyMaxBytes]
+		}
+
+		return nil, alexaapimodels.NewHTTPError(response, truncated)
+	}
+
+	directives := parseDirectiveResponseBody(responseBody, response.Header.Get(apiroutes.HeaderContentType))
+	if c.directiveChan != nil {
+		for i := range directives {
+			directiveCopy := directives[i]
+			select {
+			case c.directiveChan <- &directiveCopy:
+			default:
+			}
+		}
+	}
+
+	return &alexaapimodels.SendEventResponse{
+		StatusCode: response.StatusCode,
+		Directives: directives,
+	}, nil
 }
 
 // getToken retrieves the bearer token.

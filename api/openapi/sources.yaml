@@ -36,6 +36,8 @@ standalone:
   responsibility: Feature event payloads
 - file: api/feature-controls.yaml
   responsibility: Feature control payloads
+- file: api/avs.yaml
+  responsibility: AVS event, live-view, RTCSC, and WebRTC signaling payloads
 - file: api/compat/auth.yaml
   responsibility: Authentication compatibility projections
 - file: api/compat/behaviors.yaml

@@ -28,6 +28,12 @@ type QualityOfServiceConfiguration struct {
 type SubscribeRequest struct {
 	Entities          []SubscribeEntity `json:"entities"`
 	DurationInMinutes int               `json:"durationInMinutes"`
+	// Format selects the provider event format. Empty defaults to GraphQL.
+	Format string `json:"format,omitempty"`
+	// Reset asks the provider to replace any prior subscription. Nil defaults to true.
+	Reset *bool `json:"reset,omitempty"`
+	// Version selects the subscription contract version. Empty defaults to "2".
+	Version string `json:"version,omitempty"`
 }
 
 // SubscribeEntity selects an entity type for an event subscription.
@@ -36,6 +42,8 @@ type SubscribeRequest struct {
 type SubscribeEntity struct {
 	// Type of entity to subscribe to.
 	EntityType EntityType `json:"entityType"`
+	// IDs optionally narrows the subscription to specific entity IDs.
+	IDs []string `json:"ids,omitempty"`
 }
 
 // EntityType identifies the kind of events requested by a subscription.

@@ -1603,7 +1603,10 @@ func isHeaderExpression(expr ast.Expr, aliases map[string]bool) bool {
 // an explicit inventory update and a schema-bound method/route check above.
 var allowedNetworkFunctions = map[string]bool{
 	"pkg/alexa/http2.go#Connect":                                   true,
+	"pkg/alexa/http2.go#SendEvent":                                 true,
 	"pkg/alexa/http2.go#ping":                                      true,
+	"cmd/alexa-harness/avs.go#Open":                                true,
+	"cmd/alexa-harness/avs.go#SendEvent":                           true,
 	"pkg/dependencies/graphql/client.go#Execute":                   true,
 	"pkg/dependencies/graphql/queries.go#MakeRequest":              true,
 	"pkg/dependencies/rest/auth.go#ExchangeRefreshTokenForCookies": true,
@@ -1615,7 +1618,10 @@ var allowedNetworkFunctions = map[string]bool{
 
 var injectedClientReceivers = map[string]string{
 	"pkg/alexa/http2.go#Connect":                                   "c.client",
+	"pkg/alexa/http2.go#SendEvent":                                 "c.client",
 	"pkg/alexa/http2.go#ping":                                      "c.client",
+	"cmd/alexa-harness/avs.go#Open":                                "c.httpClient",
+	"cmd/alexa-harness/avs.go#SendEvent":                           "c.httpClient",
 	"pkg/dependencies/graphql/client.go#Execute":                   "c.httpClient",
 	"pkg/dependencies/graphql/queries.go#MakeRequest":              "a.httpClient",
 	"pkg/dependencies/rest/auth.go#ExchangeRefreshTokenForCookies": "c.httpClient",
@@ -1628,9 +1634,10 @@ var injectedClientReceivers = map[string]string{
 var allowedNetworkImports = map[string]map[string]bool{
 	"cmd/go-alexa/internal/cli/app.go":            {"net/http": true},
 	"cmd/go-alexa/internal/cli/wire_recording.go": {"net/http": true},
+	"cmd/alexa-harness/avs.go":                    {"net/http": true, "net/textproto": true, "golang.org/x/net/http2": true},
 	"pkg/alexa/client.go":                         {"net/http": true},
 	"pkg/alexa/interface.go":                      {"net/http": true},
-	"pkg/alexa/http2.go":                          {"net/http": true, "golang.org/x/net/http2": true},
+	"pkg/alexa/http2.go":                          {"net/http": true, "net/textproto": true, "golang.org/x/net/http2": true},
 	"pkg/alexaapimodels/errors.go":                {"net/http": true},
 	"pkg/dependencies/graphql/client.go":          {"net/http": true},
 	"pkg/dependencies/graphql/queries.go":         {"net/http": true},

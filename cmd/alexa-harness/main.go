@@ -21,6 +21,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/portpowered/go-alexa/pkg/alexa"
 	"github.com/portpowered/go-alexa/pkg/alexaapimodels"
+	alexamodels "github.com/portpowered/go-alexa/pkg/dependencymodels"
 )
 
 const (
@@ -1047,10 +1048,10 @@ func supportsFeatureOperation(endpoint *alexaapimodels.Endpoint, featureName ale
 }
 
 func runBrightness(ctx context.Context, args []string) error {
-	fs := flag.NewFlagSet("brightness", flag.ContinueOnError)
+	fs := flag.NewFlagSet(string(alexamodels.FeatureNameBrightness), flag.ContinueOnError)
 	stateDirFlag := addStateDirFlag(fs)
 	endpointID := fs.String("id", "", "endpoint ID from devices")
-	value := fs.Int("value", -1, "brightness value from 0 to 100")
+	value := fs.Int(alexamodels.PayloadKeyValue, -1, "brightness value from 0 to 100")
 	confirmed := fs.Bool("yes", false, "confirm the state-changing device operation")
 
 	if err := parseCommandFlags(fs, args); err != nil {
@@ -1113,7 +1114,7 @@ func runBrightness(ctx context.Context, args []string) error {
 }
 
 func runLock(ctx context.Context, args []string) error {
-	fs := flag.NewFlagSet("lock", flag.ContinueOnError)
+	fs := flag.NewFlagSet(string(alexamodels.FeatureNameLock), flag.ContinueOnError)
 	stateDirFlag := addStateDirFlag(fs)
 	endpointID := fs.String("id", "", "endpoint ID from devices")
 	state := fs.String("state", "", "requested lock state: locked or unlocked")
@@ -1131,9 +1132,9 @@ func runLock(ctx context.Context, args []string) error {
 
 	switch strings.ToLower(strings.TrimSpace(*state)) {
 	case "locked":
-		requested = "LOCKED"
+		requested = string(alexamodels.LockStateValueLocked)
 	case "unlocked":
-		requested = "UNLOCKED"
+		requested = string(alexamodels.LockStateValueUnlocked)
 	default:
 		return errors.New("--state must be locked or unlocked")
 	}
@@ -1186,12 +1187,12 @@ func runLock(ctx context.Context, args []string) error {
 }
 
 func runColor(ctx context.Context, args []string) error {
-	fs := flag.NewFlagSet("color", flag.ContinueOnError)
+	fs := flag.NewFlagSet(string(alexamodels.FeatureNameColor), flag.ContinueOnError)
 	stateDirFlag := addStateDirFlag(fs)
 	endpointID := fs.String("id", "", "endpoint ID from devices")
 	hue := fs.Float64("hue", -1, "hue value from 0 to 360")
 	saturation := fs.Float64("saturation", 1, "saturation value from 0 to 1")
-	brightness := fs.Float64("brightness", 1, "brightness value from 0 to 1")
+	brightness := fs.Float64(string(alexamodels.FeatureNameBrightness), 1, "brightness value from 0 to 1")
 	confirmed := fs.Bool("yes", false, "confirm the state-changing device operation")
 
 	if err := parseCommandFlags(fs, args); err != nil {

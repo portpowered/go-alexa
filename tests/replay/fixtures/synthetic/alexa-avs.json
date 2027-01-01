@@ -1,0 +1,60 @@
+[
+  {
+    "source": "synthetic",
+    "operation": "sendAVSEvent",
+    "request": {
+      "method": "POST",
+      "origin": "https://events.synthetic.test",
+      "escaped_path": "/v20160207/events",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "*/*"
+        ],
+        "Authorization": [
+          "Bearer synthetic-event-token"
+        ],
+        "Content-Type": [
+          "multipart/form-data; boundary=go-alexa-event-synthetic-event-message"
+        ]
+      },
+      "body": "--go-alexa-event-synthetic-event-message\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n{\"event\":{\"header\":{\"messageId\":\"synthetic-event-message\",\"name\":\"RequestStartLiveView\",\"namespace\":\"Alexa.Camera.LiveViewController\",\"payloadVersion\":\"2.2\"},\"payload\":{\"sessionType\":\"SINGLEVIEW\",\"requestId\":\"synthetic-request\",\"targets\":[\"amzn1.alexa.endpoint.synthetic-camera\"],\"deviceRequestStartTime\":\"2027-01-01T00:00:00.000Z\"}}}\r\n--go-alexa-event-synthetic-event-message--\r\n"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "multipart/mixed; boundary=--synthetic-avs"
+        ]
+      },
+      "body": "------synthetic-avs\r\nContent-Type: application/json\r\n\r\n{\"directive\":{\"header\":{\"messageId\":\"synthetic-start-message\",\"name\":\"StartLiveView\",\"namespace\":\"Alexa.Camera.LiveViewController\",\"payloadVersion\":\"2.2\"},\"payload\":{\"requestId\":\"synthetic-request\",\"role\":\"VIEWER\",\"sessionId\":\"synthetic-session\",\"sessionType\":\"SINGLEVIEW\"}}}\r\n{\"directive\":{\"header\":{\"correlationToken\":\"synthetic-correlation\",\"messageId\":\"synthetic-initiate-message\",\"name\":\"InitiateSession\",\"namespace\":\"Alexa.RTCSessionController\",\"payloadVersion\":\"3.1\"},\"payload\":{\"iceServers\":[{\"credential\":\"synthetic-credential\",\"url\":\"stun:synthetic.invalid:3478\",\"username\":\"synthetic-user\"}],\"keyExchange\":\"DTLS\",\"mediaStreams\":{\"audio\":{\"direction\":\"SEND_RECEIVE\"},\"bundlePolicy\":\"max-bundle\",\"data\":[{\"label\":\"live-view-data-channel\"}],\"video\":{\"direction\":\"RECEIVE_ONLY\"}},\"sessionDomain\":\"SmartHome-LiveView\",\"sessionId\":\"synthetic-session\",\"trickleICE\":false}}}\r\n------synthetic-avs--\r\n"
+    }
+  },
+  {
+    "source": "synthetic",
+    "operation": "publishCapabilities",
+    "request": {
+      "method": "PUT",
+      "origin": "https://api.synthetic.test",
+      "escaped_path": "/v1/devices/@self/capabilities",
+      "query": {},
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer synthetic-event-token"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"capabilities\":[{\"configurations\":{\"supportedDisplayModes\":[\"FULL_SCREEN\"],\"supportedTalkModes\":[\"PRESS_AND_HOLD\"]},\"interface\":\"Alexa.Camera.LiveViewController\",\"type\":\"AlexaInterface\",\"version\":\"2.2\"},{\"interface\":\"Alexa.RTCSessionController\",\"type\":\"AlexaInterface\",\"version\":\"3.1\"},{\"configurations\":{\"supportedEventFormats\":[{\"name\":\"smarthome-events\",\"version\":\"1.0.0\"}]},\"interface\":\"Alexa.Mobile.Push\",\"type\":\"AlexaInterface\",\"version\":\"1.1\"},{\"interface\":\"Settings\",\"type\":\"AlexaInterface\",\"version\":\"1.0\"},{\"interface\":\"System\",\"type\":\"AlexaInterface\",\"version\":\"1.0\"},{\"interface\":\"Speaker\",\"type\":\"AlexaInterface\",\"version\":\"1.0\"},{\"interface\":\"SpeechSynthesizer\",\"type\":\"AlexaInterface\",\"version\":\"1.0\"},{\"interface\":\"SpeechRecognizer\",\"type\":\"AlexaInterface\",\"version\":\"2.1\"},{\"interface\":\"AudioPlayer\",\"type\":\"AlexaInterface\",\"version\":\"1.3\"},{\"interface\":\"PlaybackController\",\"type\":\"AlexaInterface\",\"version\":\"1.0\"},{\"interface\":\"InteractionModel\",\"type\":\"AlexaInterface\",\"version\":\"1.1\"}],\"envelopeVersion\":\"20160207\",\"legacyFlags\":{\"AXON_SUPPORT\":true,\"FRIENDLY_NAME_TEMPLATE\":\"VOX\",\"SCREEN_WIDTH\":1170,\"SUPPORTS_ARBITRATION\":true,\"SUPPORTS_COMMS\":true,\"SUPPORTS_DATAMART_NAMESPACE\":\"Vox\",\"SUPPORTS_DROPIN_OUTBOUND\":true,\"SUPPORTS_HOME_AUTOMATION\":true,\"SUPPORTS_PFM_CHANGED\":true,\"SUPPORTS_SCRUBBING\":true,\"SUPPORTS_SIP_OUTBOUND_CALLING\":true,\"SUPPORTS_TARGET_PLATFORM\":\"TABLET\",\"SUPPORTS_TTS_SPEECHMARKS\":true,\"SUPPORTS_VIDEO_CALLING\":true,\"VOICE_PROFILE_SWITCHING_DISABLED\":true}}"
+    },
+    "response": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+    }
+  }
+]

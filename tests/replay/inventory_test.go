@@ -37,6 +37,7 @@ func TestSyntheticPairsCoverSchemaInventory(t *testing.T) {
 
 	all := append(readPairs(t, "alexa-rest.json"), readPairs(t, "alexa-graphql.json")...)
 	all = append(all, readPairs(t, "alexa-events.json")...)
+	all = append(all, readPairs(t, "alexa-avs.json")...)
 	covered := make(map[string]bool)
 
 	for _, pair := range all {

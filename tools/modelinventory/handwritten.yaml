@@ -758,3 +758,141 @@ types:
     reason: "DeviceAuthConfig: unused caller configuration for source compatibility; no SDK consumer, JSON tags, or codec."
     evidence:
       - "pkg/dependencymodels/legacy_auth_test.go#TestLegacyOAuthConfigurationHasNoWireTags"
+  - file: pkg/alexaapimodels/avs.go
+    name: SendEventRequest
+    classification: client-input
+    reason: "SendEventRequest: event namespace, name, header metadata, and payload posted by Session.SendEvent."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: DirectiveHeader
+    classification: semantic
+    reason: "DirectiveHeader: normalized directive header with correlation metadata."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: Directive
+    classification: semantic
+    reason: "Directive: normalized directive envelope carrying raw JSON payload bytes."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: SendEventResponse
+    classification: semantic
+    reason: "SendEventResponse: accepted event status and synchronous directives returned by the event POST."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: ViewerCapabilities
+    classification: client-input
+    reason: "ViewerCapabilities: viewer AVS capability document sent to the capability store."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: ViewerCapability
+    classification: client-input
+    reason: "ViewerCapability: one AVS interface and optional configuration in a viewer capability document."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: LiveViewStartRequest
+    classification: client-input
+    reason: "LiveViewStartRequest: request target list, session type, and timing for RequestStartLiveView."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: LiveViewSessionPayload
+    classification: client-input
+    reason: "LiveViewSessionPayload: live-view session identifier sent in LiveViewStarted, LiveViewStopped, and stop events."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: StartLiveViewDirective
+    classification: semantic
+    reason: "StartLiveViewDirective: cloud live-view session identity and assigned role."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: LiveViewFailedDirective
+    classification: semantic
+    reason: "LiveViewFailedDirective: normalized live-view failure code and message."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCICEServer
+    classification: semantic
+    reason: "RTCICEServer: ICE server URL and optional credentials mapped from RTCSC initiation."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCMediaStream
+    classification: semantic
+    reason: "RTCMediaStream: audio or video stream direction from an RTCSC session directive."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCDataChannel
+    classification: semantic
+    reason: "RTCDataChannel: data-channel label from an RTCSC media stream declaration."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCMediaStreams
+    classification: semantic
+    reason: "RTCMediaStreams: bundle policy and audio/video/data stream declarations from RTCSC."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCSessionInitiate
+    classification: semantic
+    reason: "RTCSessionInitiate: normalized RTCSC InitiateSession payload passed to the WebRTC layer."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: RTCSessionDescription
+    classification: semantic
+    reason: "RTCSessionDescription: normalized SDP description with format and value."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: OfferGeneratedForSessionRequest
+    classification: client-input
+    reason: "OfferGeneratedForSessionRequest: RTCSC session identity and SDP offer generated by the viewer."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: PeerConnectionDirective
+    classification: semantic
+    reason: "PeerConnectionDirective: normalized RTCSC peer-connection session and optional SDP descriptions."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: FirstFrameRenderedRequest
+    classification: client-input
+    reason: "FirstFrameRenderedRequest: live-view session ID and latency metadata reported after first frame."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: PTZAdjustRangePayload
+    classification: client-input
+    reason: "PTZAdjustRangePayload: pan or tilt delta sent over the live-view data channel."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: PTZDirectiveHeader
+    classification: client-input
+    reason: "PTZDirectiveHeader: data-channel PTZ directive header with instance and correlation metadata."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: PTZDirective
+    classification: client-input
+    reason: "PTZDirective: data-channel PTZ directive header and range delta payload."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"
+  - file: pkg/alexaapimodels/avs.go
+    name: PTZDirectiveContainer
+    classification: client-input
+    reason: "PTZDirectiveContainer: JSON envelope sent on the live-view data channel for PTZ input."
+    evidence:
+      - "pkg/alexa/avs_mapping_test.go#TestAVSPublicModelsAndDirectiveMappings"

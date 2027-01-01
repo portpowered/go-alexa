@@ -1,6 +1,6 @@
 # Subscriptions, push events, and live view implementation plan
 
-Status: implementation plan derived from decompiling `alexa.apk` (`com.amazon.dee.app`) and comparing it with the current `go-alexa` SDK.
+Status: implemented in the reusable SDK (`pkg/alexa`, `pkg/alexaapimodels`, `pkg/media/webrtc`, `api/avs.yaml`) and exercised by the private harness. The schema and wire models are generated from `api/avs.yaml`; paired synthetic replay tests cover AVS event POSTs, capability publication, LiveViewController/RTCSC mapping, SDP answer normalization, and PTZ data-channel JSON.
 
 ## Goals
 
@@ -309,10 +309,18 @@ Files: new internal package, e.g. `pkg/alexa/webrtc` or `pkg/media/webrtc`, plus
    - JSON messages for `Alexa.Blackbird/Metrics`, PTZ `PtzDirectiveContainer`, audio state
 4. Harness commands:
    - Implemented as `liveview --id ID [--duration 20s] [--pan-delta N] [--tilt-delta N] --yes`; it runs request → directives → RTCSC → WebRTC negotiation and reports connection, first RTP timing, codecs, packet counts, data-channel state, and any PTZ directives sent without printing tokens, SDP, or ICE credentials.
-- The WebRTC data channel is created by the viewer with label `live-view-data-channel`; Pion callbacks must be attached to the returned `*webrtc.DataChannel` (not only `PeerConnection.OnDataChannel`, which only fires for peer-created channels).
-- PTZ data-channel messages use the APK's `PtzDirectiveContainer` JSON shape (`{"directive":{"header":{"namespace":"Alexa.RangeController","name":"AdjustRangeValue","instance":"Camera.Pan|Camera.Tilt","payloadVersion":"3",...},"payload":{"rangeValueDelta":N,"rangeValueDeltaDefault":false}}}`).
    - `rtc-offer --id ID --sdp-file FILE --yes` remains for GraphQL `rtcSession` experiments on cameras that expose it.
-5. Tests use synthetic SDP/state fixtures; live camera validation is manual, explicit, and time-limited.
+5. SDK implementation:
+   - `Session.SendEvent` posts AVS events over a short-lived session-owned connection; `Session.PublishViewerCapabilities` publishes the viewer document.
+   - `Session.OpenEventStream` returns an independent `EventStream` object; `Session.NewLiveViewSession` returns an independent `LiveViewSession` state machine. Neither is stored on the reusable `Client`; each stream/session can be opened and closed independently.
+   - `pkg/media/webrtc` maps `RTCSessionInitiate` to Pion configuration, creates non-trickle offers with receive-only audio/video and the live-view data channel, normalizes answers against the offer, sends PTZ JSON, and reports privacy-preserving stats.
+   - The WebRTC data channel is created by the viewer with label `live-view-data-channel`; Pion callbacks must be attached to the returned `*webrtc.DataChannel` (not only `PeerConnection.OnDataChannel`, which only fires for peer-created channels).
+   - PTZ data-channel messages use the APK's `PtzDirectiveContainer` JSON shape (`{"directive":{"header":{"namespace":"Alexa.RangeController","name":"AdjustRangeValue","instance":"Camera.Pan|Camera.Tilt","payloadVersion":"3",...},"payload":{"rangeValueDelta":N,"rangeValueDeltaDefault":false}}}`).
+6. Tests:
+   - `TestAVSPairedSyntheticReplay` replays exact `POST /v20160207/events` multipart traffic and `PUT /v1/devices/@self/capabilities` traffic from `tests/replay/fixtures/synthetic/alexa-avs.json`, validating directive mapping and capability publication.
+   - `pkg/media/webrtc` replay tests validate SDP extraction/normalization and PTZ JSON from `alexa-webrtc.json`; Pion tests create a real local offer and install a generated remote answer.
+   - `TestSessionOwnsIndependentEventStreams` and `TestLiveViewSessionSignalingStateAndIndependentClose` verify independent sessional connections, cleanup, and LiveViewController/RTCSC state transitions.
+   - Live camera validation is manual, explicit, and time-limited.
 
 Acceptance criteria:
 
@@ -358,4 +366,4 @@ go run ./cmd/alexa-harness liveview --id <CAMERA_ENDPOINT_ID> --duration 20s --y
 go run ./cmd/alexa-harness rtc-offer --id <CAMERA_ENDPOINT_ID> --sdp-file offer.sdp --yes
 ```
 
-The harness covers login, inventory, state listening, explicit power control, capability publication, and end-to-end Ring camera live view with WebRTC media statistics. The underlying AVS event sender, RTCSC signaling, and WebRTC media implementation still need to be moved into the reusable SDK packages in Phases 2–4.
+The harness covers login, inventory, state listening, explicit controls, capability publication, and end-to-end Ring camera live view with WebRTC media statistics. Reusable schema-generated models and client/session APIs live in `api/avs.yaml`, `pkg/alexa`, `pkg/alexaapimodels`, and `pkg/media/webrtc`, with paired synthetic replay and SDP tests.

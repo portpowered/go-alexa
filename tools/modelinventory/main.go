@@ -189,6 +189,7 @@ func openAPIGeneratedSets() []generatedSet {
 		payloadSet("api/behaviors.yaml", "pkg/dependencymodels/behavior_sequence.gen.go", "pkg/dependencymodels/behavior-sequence.config.yaml"),
 		payloadSet("api/feature-events.yaml", "pkg/dependencymodels/feature_events.gen.go", "pkg/dependencymodels/feature-events.config.yaml"),
 		payloadSet("api/feature-controls.yaml", "pkg/dependencymodels/feature_controls.gen.go", "pkg/dependencymodels/feature-controls.config.yaml"),
+		payloadSet("api/avs.yaml", "pkg/dependencymodels/avs.gen.go", "pkg/dependencymodels/avs.config.yaml"),
 	}
 }
 

@@ -48,7 +48,8 @@ type avsEventClient struct {
 	transport  *http2.Transport
 	directives chan avsDirective
 	errs       chan error
-	closeOnce  sync.Once
+	closeMu    sync.Mutex
+	closed     bool
 	stop       context.CancelFunc
 	body       io.Closer
 }
@@ -264,17 +265,23 @@ func (c *avsEventClient) enqueue(ctx context.Context, directives []avsDirective)
 }
 
 func (c *avsEventClient) Close() {
-	c.closeOnce.Do(func() {
-		if c.stop != nil {
-			c.stop()
-		}
+	c.closeMu.Lock()
+	if c.closed {
+		c.closeMu.Unlock()
+		return
+	}
+	c.closed = true
+	c.closeMu.Unlock()
 
-		if c.body != nil {
-			_ = c.body.Close()
-		}
+	if c.stop != nil {
+		c.stop()
+	}
 
-		if c.transport != nil {
-			c.transport.CloseIdleConnections()
-		}
-	})
+	if c.body != nil {
+		_ = c.body.Close()
+	}
+
+	if c.transport != nil {
+		c.transport.CloseIdleConnections()
+	}
 }

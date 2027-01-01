@@ -155,9 +155,41 @@ func ParseEvent(msg *alexamodels.Message) (*alexaapimodels.Event, error) {
 	return parseDirectiveMessage(&directive)
 }
 
+// ParseEvents converts every rendering update in a compatibility directive
+// message into public events. Unchanged single-update callers may continue to
+// use ParseEvent.
+func ParseEvents(msg *alexamodels.Message) ([]*alexaapimodels.Event, error) {
+	if msg == nil || msg.Data == nil {
+		return nil, errEventMessageMissing
+	}
+
+	data, err := json.Marshal(msg.Data)
+	if err != nil {
+		return nil, fmt.Errorf("encode compatibility event: %w", err)
+	}
+
+	var directive alexamodels.DirectiveMessage
+
+	err = json.Unmarshal(data, &directive)
+	if err != nil {
+		return nil, fmt.Errorf("decode compatibility event: %w", err)
+	}
+
+	return parseDirectiveMessages(&directive)
+}
+
 // parseDirectiveMessage converts the generated representation of the current
-// HTTP/2 parser input into the public event model.
+// HTTP/2 parser input into the first public event model.
 func parseDirectiveMessage(message *alexamodels.DirectiveMessage) (*alexaapimodels.Event, error) {
+	events, err := parseDirectiveMessages(message)
+	if err != nil {
+		return nil, err
+	}
+
+	return events[0], nil
+}
+
+func parseDirectiveMessages(message *alexamodels.DirectiveMessage) ([]*alexaapimodels.Event, error) {
 	if message == nil || message.Directive == nil {
 		return nil, errDirectiveInvalid
 	}
@@ -174,12 +206,21 @@ func parseDirectiveMessage(message *alexamodels.DirectiveMessage) (*alexaapimode
 		return nil, errRenderingUpdatesEmpty
 	}
 
-	update := message.Directive.Payload.RenderingUpdates[0]
-	if update.ResourceMetadata == "" {
-		return nil, errResourceMetadataInvalid
+	events := make([]*alexaapimodels.Event, 0, len(message.Directive.Payload.RenderingUpdates))
+	for _, update := range message.Directive.Payload.RenderingUpdates {
+		if update.ResourceMetadata == "" {
+			return nil, errResourceMetadataInvalid
+		}
+
+		event, err := parseEventResourceMetadata(message.Directive.Header.MessageId, update.ResourceMetadata)
+		if err != nil {
+			return nil, err
+		}
+
+		events = append(events, event)
 	}
 
-	return parseEventResourceMetadata(message.Directive.Header.MessageId, update.ResourceMetadata)
+	return events, nil
 }
 
 func parseEventResourceMetadata(messageID, resourceMetadataStr string) (*alexaapimodels.Event, error) {

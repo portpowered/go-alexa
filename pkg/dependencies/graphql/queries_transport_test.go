@@ -291,7 +291,7 @@ func assertSubscriptionConversions(t *testing.T) {
 	t.Helper()
 
 	subscribeInput := ConvertSubscribeRequest(&alexaapimodels.SubscribeRequest{
-		Entities:          []alexaapimodels.SubscribeEntity{{EntityType: alexaapimodels.EntityTypeEndpoint}, {EntityType: alexaapimodels.EntityTypeState}},
+		Entities:          []alexaapimodels.SubscribeEntity{{EntityType: alexaapimodels.EntityTypeEndpoint, IDs: nil}, {EntityType: alexaapimodels.EntityTypeState, IDs: nil}},
 		DurationInMinutes: 5,
 	})
 	if subscribeInput.Format != SubscriptionEventFormatGraphql || !subscribeInput.Reset || subscribeInput.Version != "2" || subscribeInput.DurationInMinutes != 5 || len(subscribeInput.Entities) != 2 {
@@ -300,6 +300,23 @@ func assertSubscriptionConversions(t *testing.T) {
 
 	if got := ConvertSubscribeEntities(nil); len(got) != 0 {
 		t.Fatalf("nil entity list should convert to empty: %#v", got)
+	}
+
+	reset := false
+	overridden := ConvertSubscribeRequest(&alexaapimodels.SubscribeRequest{
+		Entities: []alexaapimodels.SubscribeEntity{{
+			EntityType: alexaapimodels.EntityTypeEndpoint,
+			IDs:        []string{"synthetic-endpoint", "synthetic-camera"},
+		}},
+		DurationInMinutes: 5,
+		Format:            "Default",
+		Reset:             &reset,
+		Version:           "3",
+	})
+	if overridden.Format != SubscriptionEventFormatDefault || overridden.Reset || overridden.Version != "3" ||
+		len(overridden.Entities) != 1 || len(overridden.Entities[0].Ids) != 2 ||
+		overridden.Entities[0].Ids[0] != "synthetic-endpoint" {
+		t.Fatalf("unexpected overridden subscription conversion: %#v", overridden)
 	}
 
 	var subscribeResponse SubscribeResponse

@@ -35,6 +35,8 @@ These files are hand-authored test scenarios frozen from explicit synthetic inpu
   schema snapshot. The requests match the complete frozen operation document.
 - `alexa-events.json`: ordered stream-open response with a directive frame, then the initial keepalive ping and response.
 - `alexa-events-http2.json`: the same stream and ping through the pinned HTTP/2 codec over `net.Pipe`, including its default user-agent header. This tests connection injection and application framing without network access.
+- `alexa-avs.json`: a public `Session.SendEvent` POST with a synthetic multipart metadata body and synchronous `StartLiveView`/`InitiateSession` directives, followed by `Session.PublishViewerCapabilities` PUT to the capability store. The payloads are synthetic projections of the verified probe shapes; they are not captured Amazon traffic.
+- `alexa-webrtc.json`: synthetic SDP answer normalization and live-view PTZ data-channel JSON mapping cases consumed by `pkg/media/webrtc` replay tests. The SDP and identifiers are fixed synthetic values.
 
 Each pair records method, origin, escaped path, the complete query multimap (including repeated values), full request headers and body, response status, headers, and body. The replay transport compares the request before returning its paired response and asserts complete consumption. All IDs, timestamps, and credential strings in these examples are fixed, visibly synthetic values; exact matching is their rule. No volatile field is skipped. If future fixtures require variable fields, add an explicit format or decoded-meaning matcher for that field, test a malformed value, and record the rule in this note before using the fixture. Never add real token or cookie values.
 

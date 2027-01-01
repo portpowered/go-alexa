@@ -1,0 +1,417 @@
+openapi: 3.0.3
+info:
+  title: Alexa AVS event and live-view payloads
+  version: 0.1.0
+  description: |
+    Implementation-derived wire models for the Alexa Voice Service event POST
+    metadata envelope, LiveViewController and RTCSessionController directives
+    and events, viewer capability publication, and the live-view data-channel
+    PTZ container. These schemas describe the shapes exercised by the
+    checked-in synthetic probes; they are not Amazon-issued specifications.
+paths: {}
+components:
+  schemas:
+    AVSRawJSON:
+      x-go-type: json.RawMessage
+      description: Open JSON value passed through without field-level rewriting.
+      example: {}
+      x-example-evidence: synthetic
+    AVSEventEnvelope:
+      type: object
+      required: [event]
+      properties:
+        event:
+          $ref: '#/components/schemas/AVSEvent'
+      example:
+        event:
+          header:
+            namespace: Alexa.Camera.LiveViewController
+            name: RequestStartLiveView
+            messageId: synthetic-event-message
+            payloadVersion: '2.2'
+          payload:
+            sessionType: SINGLEVIEW
+            requestId: synthetic-request
+            targets: [amzn1.alexa.endpoint.synthetic-camera]
+            deviceRequestStartTime: '2027-01-01T00:00:00.000Z'
+      x-example-evidence: synthetic
+    AVSEvent:
+      type: object
+      required: [header, payload]
+      properties:
+        header:
+          $ref: '#/components/schemas/AVSEventHeader'
+        payload:
+          $ref: '#/components/schemas/AVSRawJSON'
+      x-example-evidence: synthetic
+    AVSEventHeader:
+      type: object
+      required: [namespace, name, messageId]
+      properties:
+        namespace: {type: string}
+        name: {type: string}
+        messageId: {type: string}
+        payloadVersion: {type: string, x-go-type-skip-optional-pointer: true}
+        correlationToken: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    AVSDirectiveMessage:
+      type: object
+      required: [directive]
+      properties:
+        directive:
+          $ref: '#/components/schemas/AVSDirective'
+      example:
+        directive:
+          header:
+            namespace: Alexa.Camera.LiveViewController
+            name: StartLiveView
+            messageId: synthetic-directive-message
+          payload:
+            sessionId: synthetic-session
+            requestId: synthetic-request
+            role: VIEWER
+      x-example-evidence: synthetic
+    AVSDirective:
+      type: object
+      required: [header, payload]
+      properties:
+        header:
+          $ref: '#/components/schemas/AVSDirectiveHeader'
+        payload:
+          $ref: '#/components/schemas/AVSRawJSON'
+      x-example-evidence: synthetic
+    AVSDirectiveHeader:
+      type: object
+      required: [namespace, name, messageId]
+      properties:
+        namespace: {type: string}
+        name: {type: string}
+        messageId: {type: string}
+        payloadVersion: {type: string, x-go-type-skip-optional-pointer: true}
+        correlationToken: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    ViewerEventFormat:
+      type: object
+      required: [name, version]
+      properties:
+        name:
+          type: string
+          x-go-compat-constant-values:
+            ViewerEventFormatSmarthomeEvents: smarthome-events
+        version:
+          type: string
+          x-go-compat-constant-values:
+            ViewerEventFormatVersionOne: 1.0.0
+      example:
+        name: smarthome-events
+        version: 1.0.0
+      x-example-evidence: synthetic
+    ViewerConfigurations:
+      type: object
+      properties:
+        supportedDisplayModes:
+          type: array
+          items: {type: string}
+          x-go-type-skip-optional-pointer: true
+          x-go-compat-constant-values:
+            ViewerDisplayModeFullScreen: FULL_SCREEN
+        supportedTalkModes:
+          type: array
+          items: {type: string}
+          x-go-type-skip-optional-pointer: true
+          x-go-compat-constant-values:
+            ViewerTalkModePressAndHold: PRESS_AND_HOLD
+        supportedEventFormats:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViewerEventFormat'
+          x-go-type-skip-optional-pointer: true
+      example:
+        supportedDisplayModes: [FULL_SCREEN]
+        supportedTalkModes: [PRESS_AND_HOLD]
+      x-example-evidence: synthetic
+    ViewerLegacyFlags:
+      type: object
+      properties:
+        SUPPORTS_COMMS: {x-go-name: SupportsComms, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_ARBITRATION: {x-go-name: SupportsArbitration, type: boolean, x-go-type-skip-optional-pointer: true}
+        SCREEN_WIDTH: {x-go-name: ScreenWidth, type: integer, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_SCRUBBING: {x-go-name: SupportsScrubbing, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_HOME_AUTOMATION: {x-go-name: SupportsHomeAutomation, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_DROPIN_OUTBOUND: {x-go-name: SupportsDropinOutbound, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_SIP_OUTBOUND_CALLING: {x-go-name: SupportsSIPOutboundCalling, type: boolean, x-go-type-skip-optional-pointer: true}
+        VOICE_PROFILE_SWITCHING_DISABLED: {x-go-name: VoiceProfileSwitchingDisabled, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_DATAMART_NAMESPACE:
+          x-go-name: SupportsDatamartNamespace
+          type: string
+          x-go-type-skip-optional-pointer: true
+          x-go-compat-constant-values:
+            ViewerDatamartNamespaceVox: Vox
+        SUPPORTS_PFM_CHANGED: {x-go-name: SupportsPFMChanged, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_TTS_SPEECHMARKS: {x-go-name: SupportsTTSSpeechmarks, type: boolean, x-go-type-skip-optional-pointer: true}
+        FRIENDLY_NAME_TEMPLATE:
+          x-go-name: FriendlyNameTemplate
+          type: string
+          x-go-type-skip-optional-pointer: true
+          x-go-compat-constant-values:
+            ViewerFriendlyNameTemplateVox: VOX
+        SUPPORTS_VIDEO_CALLING: {x-go-name: SupportsVideoCalling, type: boolean, x-go-type-skip-optional-pointer: true}
+        SUPPORTS_TARGET_PLATFORM:
+          x-go-name: SupportsTargetPlatform
+          type: string
+          x-go-type-skip-optional-pointer: true
+          x-go-compat-constant-values:
+            ViewerTargetPlatformTablet: TABLET
+        AXON_SUPPORT: {x-go-name: AxonSupport, type: boolean, x-go-type-skip-optional-pointer: true}
+      example:
+        SUPPORTS_COMMS: true
+        SUPPORTS_ARBITRATION: true
+        SCREEN_WIDTH: 1170
+      x-example-evidence: synthetic
+    ViewerCapabilities:
+      type: object
+      required: [envelopeVersion, legacyFlags, capabilities]
+      properties:
+        envelopeVersion: {type: string}
+        legacyFlags:
+          $ref: '#/components/schemas/AVSRawJSON'
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViewerCapability'
+      example:
+        envelopeVersion: '20160207'
+        legacyFlags: {}
+        capabilities:
+          - type: AlexaInterface
+            interface: Alexa.Camera.LiveViewController
+            version: '2.2'
+            configurations:
+              supportedDisplayModes: [FULL_SCREEN]
+              supportedTalkModes: [PRESS_AND_HOLD]
+      x-example-evidence: synthetic
+    ViewerCapability:
+      type: object
+      required: [type, interface, version]
+      properties:
+        type: {type: string}
+        interface:
+          type: string
+          x-go-name: InterfaceName
+        version:
+          type: string
+          x-go-compat-constant-values:
+            ViewerCapabilityVersionV10: '1.0'
+            ViewerCapabilityVersionV11: '1.1'
+            ViewerCapabilityVersionV13: '1.3'
+            ViewerCapabilityVersionV21: '2.1'
+            ViewerCapabilityVersionV22: '2.2'
+            ViewerCapabilityVersionV31: '3.1'
+        configurations:
+          $ref: '#/components/schemas/AVSRawJSON'
+          x-go-type-skip-optional-pointer: true
+      x-example-evidence: synthetic
+    RequestStartLiveViewPayload:
+      type: object
+      required: [sessionType, requestId, targets, deviceRequestStartTime]
+      properties:
+        sessionType: {type: string}
+        requestId: {type: string}
+        targets:
+          type: array
+          items: {type: string}
+        deviceRequestStartTime: {type: string}
+        selectionCriteria: {type: string, x-go-type-skip-optional-pointer: true}
+      example:
+        sessionType: SINGLEVIEW
+        requestId: synthetic-request
+        targets: [amzn1.alexa.endpoint.synthetic-camera]
+        deviceRequestStartTime: '2027-01-01T00:00:00.000Z'
+      x-example-evidence: synthetic
+    LiveViewSessionPayload:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+      x-example-evidence: synthetic
+    StartLiveViewPayload:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        sessionType: {type: string, x-go-type-skip-optional-pointer: true}
+        requestId: {type: string, x-go-type-skip-optional-pointer: true}
+        role: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    ErrorPayload:
+      type: object
+      properties:
+        code: {type: string, x-go-type-skip-optional-pointer: true}
+        message: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    RequestStartLiveViewFailedPayload:
+      type: object
+      properties:
+        requestId: {type: string, x-go-type-skip-optional-pointer: true}
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+        code: {type: string, x-go-type-skip-optional-pointer: true}
+        message: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    FirstFrameRenderedPayload:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        alexaLatencyMetadata:
+          $ref: '#/components/schemas/AVSRawJSON'
+        firstFrameLatencyMetadata:
+          $ref: '#/components/schemas/AVSRawJSON'
+      x-example-evidence: synthetic
+    RTCICEServer:
+      type: object
+      required: [url]
+      properties:
+        url: {type: string}
+        username: {type: string, x-go-type-skip-optional-pointer: true}
+        credential: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    RTCMediaStream:
+      type: object
+      required: [direction]
+      properties:
+        direction: {type: string}
+      x-example-evidence: synthetic
+    RTCDataChannel:
+      type: object
+      required: [label]
+      properties:
+        label: {type: string}
+      x-example-evidence: synthetic
+    RTCMediaStreams:
+      type: object
+      required: [audio, video, data]
+      properties:
+        bundlePolicy: {type: string, x-go-type-skip-optional-pointer: true}
+        audio:
+          $ref: '#/components/schemas/RTCMediaStream'
+        video:
+          $ref: '#/components/schemas/RTCMediaStream'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RTCDataChannel'
+      x-example-evidence: synthetic
+    RTCSessionInitiatePayload:
+      type: object
+      required: [sessionId, keyExchange, trickleICE, iceServers, mediaStreams]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        keyExchange: {type: string}
+        trickleICE: {type: boolean}
+        iceServers:
+          type: array
+          items:
+            $ref: '#/components/schemas/RTCICEServer'
+        mediaStreams:
+          $ref: '#/components/schemas/RTCMediaStreams'
+      example:
+        sessionId: synthetic-session
+        sessionDomain: SmartHome-LiveView
+        keyExchange: DTLS
+        trickleICE: false
+        iceServers:
+          - url: stun:synthetic.invalid:3478
+            username: synthetic-user
+            credential: synthetic-credential
+        mediaStreams:
+          bundlePolicy: max-bundle
+          audio:
+            direction: SEND_RECEIVE
+          video:
+            direction: RECEIVE_ONLY
+          data:
+            - label: live-view-data-channel
+      x-example-evidence: synthetic
+    RTCSessionDescription:
+      type: object
+      required: [format, value]
+      properties:
+        format: {type: string}
+        value: {type: string}
+      x-example-evidence: synthetic
+    OfferGeneratedForSessionPayload:
+      type: object
+      required: [sessionId, offer]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        offer:
+          $ref: '#/components/schemas/RTCSessionDescription'
+      x-example-evidence: synthetic
+    PeerConnectionPayload:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+        isProvisional: {type: boolean, x-go-type-skip-optional-pointer: true}
+        answer:
+          $ref: '#/components/schemas/RTCSessionDescription'
+        offer:
+          $ref: '#/components/schemas/RTCSessionDescription'
+      x-example-evidence: synthetic
+    SessionDisconnectedPayload:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId: {type: string}
+        sessionDomain: {type: string, x-go-type-skip-optional-pointer: true}
+      x-example-evidence: synthetic
+    PTZDirectiveContainer:
+      type: object
+      required: [directive]
+      properties:
+        directive:
+          $ref: '#/components/schemas/PTZDirective'
+      example:
+        directive:
+          header:
+            namespace: Alexa.RangeController
+            name: AdjustRangeValue
+            messageId: synthetic-ptz-message
+            instance: Camera.Pan
+            payloadVersion: '3'
+            correlationToken: synthetic-correlation
+          payload:
+            rangeValueDelta: -1
+            rangeValueDeltaDefault: false
+      x-example-evidence: synthetic
+    PTZDirective:
+      type: object
+      required: [header, payload]
+      properties:
+        header:
+          $ref: '#/components/schemas/PTZDirectiveHeader'
+        payload:
+          $ref: '#/components/schemas/PTZAdjustRangePayload'
+      x-example-evidence: synthetic
+    PTZDirectiveHeader:
+      type: object
+      required: [namespace, name, messageId, instance, payloadVersion, correlationToken]
+      properties:
+        namespace: {type: string}
+        name: {type: string}
+        messageId: {type: string}
+        instance: {type: string}
+        payloadVersion: {type: string}
+        correlationToken: {type: string}
+      x-example-evidence: synthetic
+    PTZAdjustRangePayload:
+      type: object
+      required: [rangeValueDelta, rangeValueDeltaDefault]
+      properties:
+        rangeValueDelta: {type: integer}
+        rangeValueDeltaDefault: {type: boolean}
+      x-example-evidence: synthetic

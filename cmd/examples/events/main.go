@@ -51,6 +51,7 @@ func run() error {
 	_, err = session.Subscribe(ctx, alexaapimodels.SubscribeRequest{
 		Entities: []alexaapimodels.SubscribeEntity{{
 			EntityType: alexaapimodels.EntityTypeEndpoint,
+			IDs:        nil,
 		}},
 		DurationInMinutes: exampleSubscriptionDurationMinutes,
 	})

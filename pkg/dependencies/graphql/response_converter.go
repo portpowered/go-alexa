@@ -146,13 +146,28 @@ func ConvertToQualityOfServiceResponse(gqlResp *RequestEndpointQualityOfServiceR
 
 // ConvertSubscribeRequest converts alexaapimodels.SubscribeRequest to graphql.SubscribeConfiguration.
 func ConvertSubscribeRequest(req *alexaapimodels.SubscribeRequest) SubscribeConfiguration {
+	format := SubscriptionEventFormatGraphql
+	if req.Format != "" {
+		format = SubscriptionEventFormat(req.Format)
+	}
+
+	reset := true
+	if req.Reset != nil {
+		reset = *req.Reset
+	}
+
+	version := req.Version
+	if version == "" {
+		version = "2"
+	}
+
 	return SubscribeConfiguration{
 		// NOTE: the GraphQL format allows us to know which endpoint the event is coming from, this not possible with the default format
 
-		Format:            SubscriptionEventFormatGraphql,
+		Format:            format,
 		Entities:          ConvertSubscribeEntities(req.Entities),
-		Reset:             true,
-		Version:           "2",
+		Reset:             reset,
+		Version:           version,
 		DurationInMinutes: req.DurationInMinutes,
 	}
 }
@@ -163,7 +178,7 @@ func ConvertSubscribeEntities(entities []alexaapimodels.SubscribeEntity) []Subsc
 	for _, entity := range entities {
 		filters = append(filters, SubscriptionFilter{
 			EntityType: string(entity.EntityType),
-			Ids:        nil,
+			Ids:        append([]string(nil), entity.IDs...),
 		})
 	}
 

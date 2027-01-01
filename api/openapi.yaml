@@ -1593,6 +1593,44 @@ paths:
       summary: Send a directive stream keepalive request
       tags:
       - Event stream
+  /v1/devices/@self/capabilities:
+    put:
+      description: |
+        Replaces the device's published AVS capability document. The body is
+        the implementation-derived viewer capabilities envelope.
+      operationId: publishCapabilities
+      requestBody:
+        content:
+          application/json:
+            example:
+              capabilities:
+              - configurations:
+                  supportedDisplayModes:
+                  - FULL_SCREEN
+                  supportedTalkModes:
+                  - PRESS_AND_HOLD
+                interface: Alexa.Camera.LiveViewController
+                type: AlexaInterface
+                version: "2.2"
+              envelopeVersion: "20160207"
+              legacyFlags: {}
+            schema:
+              additionalProperties: true
+              type: object
+            x-example-evidence: synthetic
+        required: true
+      responses:
+        "200":
+          description: Capabilities published.
+        "204":
+          description: Capabilities published with no content.
+        default:
+          $ref: '#/components/responses/UnhandledResponse'
+      security:
+      - BearerToken: []
+      summary: Publish viewer AVS capabilities for this device
+      tags:
+      - Event stream
   /v2/endpoint-query:
     post:
       operationId: queryRestEndpoints
@@ -1794,6 +1832,45 @@ paths:
       - description: Japan authority constant in go-alexa.
         url: https://alexa.fe.gateway.devices.a2z.com
       summary: Open the long-lived directive response
+      tags:
+      - Event stream
+  /v20160207/events:
+    post:
+      description: |
+        Posts a single metadata multipart part containing an AVSEvent envelope.
+        A 200 response may carry directives synchronously; 204 means accepted
+        with no immediate directives. This is implementation-derived and
+        validated only by synthetic replay.
+      operationId: sendAVSEvent
+      requestBody:
+        content:
+          multipart/form-data:
+            example:
+              metadata: '{"event":{"header":{"namespace":"Alexa.Camera.LiveViewController","name":"RequestStartLiveView","messageId":"synthetic-event-message","payloadVersion":"2.2"},"payload":{"sessionType":"SINGLEVIEW","requestId":"synthetic-request","targets":["amzn1.alexa.endpoint.synthetic-camera"],"deviceRequestStartTime":"2027-01-01T00:00:00.000Z"}}}'
+            schema:
+              properties:
+                metadata:
+                  type: string
+              required:
+              - metadata
+              type: object
+            x-example-evidence: synthetic
+        required: true
+      responses:
+        "200":
+          description: Event accepted with synchronous directives encoded in the response
+            body.
+        "204":
+          description: Event accepted with no synchronous directives.
+        default:
+          $ref: '#/components/responses/UnhandledResponse'
+      security:
+      - BearerToken: []
+      servers:
+      - url: https://alexa.na.gateway.devices.a2z.com
+      - url: https://alexa.eu.gateway.devices.a2z.com
+      - url: https://alexa.fe.gateway.devices.a2z.com
+      summary: Send an AVS event and return any synchronous directives
       tags:
       - Event stream
 security:

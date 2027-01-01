@@ -87,7 +87,8 @@ removes it. `GO_ALEXA_CREDENTIALS` overrides the saved credential path. See the
 | Endpoint enumeration | `ListEndpoints` | Combines a GraphQL endpoint result with REST device metadata; some fields may be absent. |
 | Endpoint control | `Control` | Submits one supported feature operation. The response is not a guarantee that the physical device changed state. |
 | Quality of service | `RequestEndpointQualityOfService` | Requests cloud-side state polling; returned state can still be delayed or inaccurate. |
-| Event subscription and stream | `Subscribe`, `ConnectEvents` | Create a subscription before opening the HTTP/2 connection. |
+| Event subscription and stream | `Subscribe`, `ConnectEvents`, `OpenEventStream` | Create a subscription before opening the HTTP/2 connection. `EventStream` objects own their connection independently of the reusable `Client`. |
+| AVS events and live view | `SendEvent`, `PublishViewerCapabilities`, `NewLiveViewSession` | Posts AVS events, publishes viewer capabilities, and drives LiveViewController/RTCSC signaling. `pkg/media/webrtc` provides the optional Pion media/SDP data-channel layer. |
 | Account profile | `GetUserInfo` | Returns personal account information; handle the result as sensitive data. |
 | Player state | `GetPlayerState` | Provider- and device-dependent. |
 

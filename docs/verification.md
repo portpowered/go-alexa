@@ -53,6 +53,8 @@ Network throughput has no selected value and safely projects a nil state value
 with either a null error or a provider error. No units or error fields are
 inferred for unknown property types.
 
+`tests/replay/fixtures/synthetic/alexa-avs.json` pairs an AVS event POST (multipart metadata and synchronous `StartLiveView`/`InitiateSession` directives) with capability-store publication; `TestAVSPairedSyntheticReplay` exercises the public `Session` methods. `alexa-webrtc.json` validates deterministic SDP answer normalization and PTZ data-channel JSON in `pkg/media/webrtc` replay tests. `pkg/alexa/liveview_session_test.go` uses a streaming synthetic transport to prove independent `EventStream`/`LiveViewSession` ownership and teardown.
+
 The live integration tests in `test/integration` run only when `ALEXA_REFRESH_TOKEN` is set; otherwise they skip. They are not part of credential-free CI. Use a disposable account for live testing and do not commit its credentials or output.
 
 ## Documentation and schema

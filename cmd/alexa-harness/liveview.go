@@ -106,7 +106,7 @@ type liveViewSession struct {
 	pc               *webrtc.PeerConnection
 	dc               *webrtc.DataChannel
 	dcOpen           chan struct{}
-	dcOpenOnce       sync.Once
+	dcOpenClosed     bool
 	sessionID        string
 	sessionDomain    string
 	correlationToken string
@@ -388,8 +388,11 @@ func (s *liveViewSession) attachDataChannel(dc *webrtc.DataChannel) {
 		if s.summary.DataChannelLabel == "" {
 			s.summary.DataChannelLabel = label
 		}
+		if !s.dcOpenClosed {
+			s.dcOpenClosed = true
+			close(s.dcOpen)
+		}
 		s.mu.Unlock()
-		s.dcOpenOnce.Do(func() { close(s.dcOpen) })
 	})
 	dc.OnClose(func() {
 		s.mu.Lock()

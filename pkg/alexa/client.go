@@ -739,6 +739,29 @@ func (s *Session) Subscribe(
 	return graphql.ConvertToSubscribeResponse(gqlResp), nil
 }
 
+func (s *Session) newEventConnection(directiveChan chan *alexaapimodels.Directive) (*HTTP2Connection, error) {
+	conn := newSessionHTTP2Connection(s.client.eventAuthority, s.accessTokenForRequest, s.client.eventHTTPClient)
+	conn.owner = s
+	conn.directiveChan = directiveChan
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.closed {
+		return nil, alexaapimodels.NewClosedError("session is closed")
+	}
+
+	s.eventConnections[conn] = struct{}{}
+
+	return conn, nil
+}
+
+func (s *Session) untrackEventConnection(conn *HTTP2Connection) {
+	s.mu.Lock()
+	delete(s.eventConnections, conn)
+	s.mu.Unlock()
+}
+
 // ConnectEvents opens a caller-owned HTTP/2 event stream for this account session.
 func (s *Session) ConnectEvents(ctx context.Context) (*HTTP2Connection, error) {
 	{
@@ -748,9 +771,12 @@ func (s *Session) ConnectEvents(ctx context.Context) (*HTTP2Connection, error) {
 		}
 	}
 
-	conn := newSessionHTTP2Connection(s.client.eventAuthority, s.accessTokenForRequest, s.client.eventHTTPClient)
+	conn, err := s.newEventConnection(nil)
+	if err != nil {
+		return nil, err
+	}
 
-	err := conn.Connect(ctx)
+	err = conn.Connect(ctx)
 	if err != nil {
 		_ = conn.Close()
 
@@ -759,19 +785,6 @@ func (s *Session) ConnectEvents(ctx context.Context) (*HTTP2Connection, error) {
 			Err:     err,
 		}
 	}
-
-	s.mu.Lock()
-
-	if s.closed {
-		s.mu.Unlock()
-
-		_ = conn.Close()
-
-		return nil, alexaapimodels.NewClosedError("session is closed")
-	}
-
-	s.eventConnections[conn] = struct{}{}
-	s.mu.Unlock()
 
 	return conn, nil
 }

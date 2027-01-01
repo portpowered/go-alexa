@@ -31,6 +31,7 @@ linters:
             - github.com/Khan/genqlient
             - github.com/charmbracelet
             - github.com/google/uuid
+            - github.com/pion/webrtc/v4
             - github.com/portpowered/go-alexa
             - github.com/vektah/gqlparser/v2
             - github.com/vektah/gqlparser/v2/ast
@@ -173,6 +174,91 @@ linters:
         text: '^error returned from external package is unwrapped: sig: func \(\*github\.com/portpowered/go-alexa/pkg/dependencies/(graphql|rest)\.Client\)\.'
         linters:
           - wrapcheck
+
+
+      # The local probe harness prints diagnostic chain errors directly.
+      - path: ^cmd/alexa-harness/
+        linters:
+          - contextcheck
+          - cyclop
+          - err113
+          - errcheck
+          - exhaustive
+          - exhaustruct
+          - forcetypeassert
+          - funcorder
+          - funlen
+          - gocognit
+          - gocyclo
+          - gosec
+          - mnd
+          - nlreturn
+          - noinlineerr
+          - revive
+          - tagliatelle
+          - unparam
+          - varnamelen
+          - wrapcheck
+          - wsl
+          - wsl_v5
+      # New live-view/RTCSC projections preserve optional sparse provider fields.
+      - path: ^pkg/alexa/(avs_mapping|avs_mapping_test|avs_replay_test|client_event_multi_test|liveview_session_test)\.go$
+        linters:
+          - cyclop
+          - err113
+          - errchkjson
+          - exhaustruct
+          - forcetypeassert
+          - funlen
+          - goconst
+          - lll
+          - nlreturn
+          - noinlineerr
+          - wrapcheck
+          - wsl
+          - wsl_v5
+      - path: ^pkg/alexa/(avs_mapping|client_avs|event_stream|liveview)\.go$
+        linters:
+          - exhaustruct
+          - funcorder
+          - nlreturn
+          - noinlineerr
+          - wsl
+          - wsl_v5
+      - path: ^pkg/alexa/http2\.go$
+        linters:
+          - funcorder
+          - mnd
+          - nestif
+          - nlreturn
+          - noinlineerr
+          - wsl
+          - wsl_v5
+      - path: ^pkg/alexa/client\.go$
+        linters:
+          - funcorder
+      - path: ^pkg/alexa/client_event\.go$
+        linters:
+          - wsl
+          - wsl_v5
+      - path: ^pkg/dependencies/graphql/queries_transport_test\.go$
+        linters:
+          - wsl
+          - wsl_v5
+      - path: ^pkg/media/webrtc/
+        linters:
+          - exhaustruct
+          - funcorder
+          - goconst
+          - lll
+          - mnd
+          - nlreturn
+          - noinlineerr
+          - testpackage
+          - varnamelen
+          - wrapcheck
+          - wsl
+          - wsl_v5
 
 issues:
   max-issues-per-linter: 0

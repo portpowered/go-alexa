@@ -35,4 +35,26 @@ for {
 
 `Receive` blocks until an event arrives or the stream closes. Close the connection when finished; closing the session also closes any open streams. Known event types are decoded into typed values.
 
+For AVS event posting and live-view signaling, use the sessional objects rather than storing a connection on the reusable `Client`:
+
+```go
+stream, err := session.OpenEventStream(ctx)
+if err != nil {
+    return err
+}
+defer stream.Close()
+
+response, err := stream.SendEvent(ctx, alexaapimodels.SendEventRequest{
+    Namespace: "Alexa.Camera.LiveViewController",
+    Name: "RequestStartLiveView",
+    PayloadVersion: "2.2",
+    Payload: alexaapimodels.LiveViewStartRequest{
+        SessionType: "SINGLEVIEW",
+        Targets: []string{cameraEndpointID},
+    },
+})
+```
+
+`Session.NewLiveViewSession` wraps an independent stream and maintains LiveViewController/RTCSC state (`StartLiveView`, `InitiateSession`, `StartPeerConnection`, `OfferGeneratedForSession`, and stop events). `Session.PublishViewerCapabilities` publishes the viewer capability document required before live-view requests. `pkg/media/webrtc` maps `RTCSessionInitiate` payloads to a Pion peer connection, validates/normalizes SDP answers, and sends PTZ JSON over the `live-view-data-channel`.
+
 See the generated references for the [Subscribe mutation](../../graphql/operations/mutation/subscribe/), [HTTP/2 stream route](../../openapi/event-stream/openDirectiveStream/), [keepalive route](../../openapi/event-stream/pingDirectiveStream/), and [event message schema](../../asyncapi/event-stream/receiveDirectives/). The AsyncAPI schema describes the current parser and is not a provider-verified contract; synthetic tests do not establish which events Amazon emits.

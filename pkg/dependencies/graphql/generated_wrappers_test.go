@@ -60,7 +60,7 @@ func TestGeneratedOperationWrappersBuildRequestsAndDecodeSyntheticData(t *testin
 				response, err := GetEndpoint(ctx, client, "synthetic-endpoint-id")
 				if err == nil {
 					endpoint := response.GetEndpoint()
-					if endpoint.GetEndpointId() != "synthetic-endpoint" {
+					if endpoint.GetEndpointId() != syntheticEndpointID {
 						t.Errorf("unexpected generated endpoint response: %#v", response)
 					}
 				}

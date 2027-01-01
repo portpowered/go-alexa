@@ -107,6 +107,7 @@ generate-api: openapi-bundle
 	$(GO) run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 -config pkg/dependencymodels/behavior-sequence.config.yaml api/behaviors.yaml
 	$(GO) run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 -config pkg/dependencymodels/feature-events.config.yaml api/feature-events.yaml
 	$(GO) run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 -config pkg/dependencymodels/feature-controls.config.yaml api/feature-controls.yaml
+	$(GO) run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 -config pkg/dependencymodels/avs.config.yaml api/avs.yaml
 	cd tools/protocols && npm ci --ignore-scripts && node prepare-generated.mjs && node generate-directives.mjs && node stamp-generated.mjs
 	$(GO) run ./tools/apiroutes
 	$(GO) fmt ./pkg/dependencymodels ./pkg/internal/apiroutes

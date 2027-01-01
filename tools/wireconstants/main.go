@@ -29,6 +29,7 @@ func (err metadataError) Error() string { return string(err) }
 func schemaPaths() []string {
 	return []string{
 		"api/asyncapi.yaml",
+		"api/avs.yaml",
 		"api/behaviors.yaml",
 		"api/compat/devices.yaml",
 		"api/compat/auth.yaml",
