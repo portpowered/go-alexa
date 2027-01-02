@@ -942,3 +942,4 @@ components:
         SDKProviderIdDefault: "DEFAULT"
         SDKProviderIDSpotify: "SPOTIFY"
         SDKProviderIDAudible: "AUDIBLE"
+        SDKProviderIDTuneIn: "TUNEIN"

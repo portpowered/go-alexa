@@ -426,6 +426,7 @@ const (
 	SDKProviderIDAmazon                                                     = "AMAZON_MUSIC"
 	SDKProviderIDAudible                                                    = "AUDIBLE"
 	SDKProviderIDSpotify                                                    = "SPOTIFY"
+	SDKProviderIDTuneIn                                                     = "TUNEIN"
 	SDKProviderIdDefault                                                    = "DEFAULT"
 	SDKQualityOfServiceExperienceBackgroundEphemeral                        = "BACKGROUND_EPHEMERAL"
 	SDKQualityOfServiceExperienceBackgroundPersistent                       = "BACKGROUND_PERSISTENT"

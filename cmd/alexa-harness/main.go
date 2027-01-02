@@ -76,6 +76,8 @@ func run(args []string) int {
 		err = runCapabilities(ctx, args[1:])
 	case "liveview":
 		err = runLiveView(ctx, args[1:])
+	case "music":
+		err = runMusic(ctx, args[1:])
 	case "power":
 		err = runPower(ctx, args[1:])
 	case "brightness":
@@ -125,6 +127,7 @@ Usage:
   alexa-harness capabilities sync --yes
 
   alexa-harness liveview --id CAMERA_ID [--duration 20s] [--pan-delta N] [--tilt-delta N] --yes
+  alexa-harness music --provider amazon|tunein [--phrase TEXT] [--duration 20s] --yes
   alexa-harness power --id ID --state on|off --yes
   alexa-harness brightness --id ID --value 0-100 --yes
   alexa-harness lock --id ID --state locked|unlocked --yes

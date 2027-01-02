@@ -183,6 +183,7 @@ const (
 	ProviderIDAmazon                               ProviderID                 = "AMAZON_MUSIC"
 	ProviderIDAudible                              ProviderID                 = "AUDIBLE"
 	ProviderIDSpotify                              ProviderID                 = "SPOTIFY"
+	ProviderIDTuneIn                               ProviderID                 = "TUNEIN"
 	ProviderIdDefault                              ProviderID                 = "DEFAULT"
 	QualityOfServiceExperienceBackgroundEphemeral  QualityOfServiceExperience = "BACKGROUND_EPHEMERAL"
 	QualityOfServiceExperienceBackgroundPersistent QualityOfServiceExperience = "BACKGROUND_PERSISTENT"
